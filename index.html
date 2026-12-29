@@ -120,7 +120,7 @@
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-[#18181b] to-red-950/60 border border-yellow-500/30 p-5 sm:p-7 shadow-2xl">
                 <div class="relative z-10 max-w-xl">
                     <span class="inline-flex items-center gap-1.5 bg-yellow-400/15 text-yellow-400 border border-yellow-400/30 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-                        <i class="ph-fill ph-sparkle"></i> 6 Stamps = 1 FREE Meal • Home Delivery Available
+                        <i class="ph-fill ph-sparkle"></i> 6 Stamps = 1 FREE Meal • Home Delivery (9 AM – 10 PM)
                     </span>
                     <h2 class="font-display text-2xl sm:text-3xl font-black leading-tight text-white">
                         The Taste You Love! <span class="text-yellow-400">Good Food | Great Vibes</span>
@@ -264,8 +264,8 @@
                 </div>
             </div>
 
-            <!-- Stats -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <!-- Stats (Updated with Today's Income) -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
                     <p class="text-xs text-zinc-400 font-medium">Pending</p>
                     <p id="stat-pending" class="font-display text-2xl font-black text-yellow-400 mt-1">0</p>
@@ -278,7 +278,11 @@
                     <p class="text-xs text-zinc-400 font-medium">Done</p>
                     <p id="stat-done" class="font-display text-2xl font-black text-emerald-400 mt-1">0</p>
                 </div>
-                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-emerald-500/40">
+                    <p class="text-xs text-emerald-400 font-medium">Today's Income (₹)</p>
+                    <p id="stat-today-sales" class="font-display text-2xl font-black text-emerald-400 mt-1">₹0</p>
+                </div>
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800 col-span-2 sm:col-span-1">
                     <p class="text-xs text-zinc-400 font-medium">Total Sales (₹)</p>
                     <p id="stat-sales" class="font-display text-2xl font-black text-white mt-1">₹0</p>
                 </div>
@@ -365,6 +369,12 @@
                         <button type="button" id="btn-order-delivery" onclick="setOrderType('delivery')" class="py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition flex items-center justify-center gap-1.5">
                             🏠 Home Delivery
                         </button>
+                    </div>
+
+                    <!-- Auto-Blocked Notice (10:00 PM - 9:00 AM) -->
+                    <div id="delivery-closed-notice" class="hidden bg-red-500/15 border border-red-500/40 rounded-xl p-3 text-xs text-red-300 font-semibold flex items-center gap-2">
+                        <i class="ph-bold ph-clock text-base text-red-400 shrink-0"></i>
+                        <span>Home Delivery raat <strong>10:00 PM se subah 9:00 AM</strong> tak band rehti hai. Abhi sirf <strong>Pickup</strong> available hai!</span>
                     </div>
 
                     <!-- Delivery Address Box -->
@@ -486,7 +496,7 @@
     <!-- ==================== SCRIPT ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, doc, setDoc, getDoc, updateDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // -----------------------------------------------------------
         // 1. EXACT 7 CATEGORIES & EXACT MENU ITEMS / PRICES
@@ -619,6 +629,12 @@
             }, (err) => console.error('Customers snapshot error:', err));
         }
 
+        // Check if Home Delivery is blocked (10:00 PM to 9:00 AM)
+        function isDeliveryBlocked() {
+            const hour = new Date().getHours();
+            return hour >= 22 || hour < 9;
+        }
+
         // Delivery fee calculator
         function calculateDeliveryFee(subtotal) {
             if (orderType !== 'delivery') return 0;
@@ -628,18 +644,31 @@
         }
 
         window.setOrderType = function(type) {
-            orderType = type;
+            if (type === 'delivery' && isDeliveryBlocked()) {
+                orderType = 'pickup';
+                showToast('Home Delivery raat 10:00 PM se subah 9:00 AM tak band hai!', 'red');
+            } else {
+                orderType = type;
+            }
+
             const pickupBtn = document.getElementById('btn-order-pickup');
             const deliveryBtn = document.getElementById('btn-order-delivery');
             const addrBox = document.getElementById('delivery-address-box');
+            const closedNotice = document.getElementById('delivery-closed-notice');
+            const blocked = isDeliveryBlocked();
 
-            if (type === 'delivery') {
+            closedNotice.classList.toggle('hidden', !blocked);
+            deliveryBtn.disabled = blocked;
+
+            if (orderType === 'delivery' && !blocked) {
                 deliveryBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-yellow-400 text-black transition flex items-center justify-center gap-1.5';
                 pickupBtn.className = 'py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition flex items-center justify-center gap-1.5';
                 addrBox.classList.remove('hidden');
             } else {
                 pickupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-yellow-400 text-black transition flex items-center justify-center gap-1.5';
-                deliveryBtn.className = 'py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition flex items-center justify-center gap-1.5';
+                deliveryBtn.className = blocked
+                    ? 'py-2 rounded-lg text-xs font-bold text-zinc-600 cursor-not-allowed flex items-center justify-center gap-1.5 opacity-60'
+                    : 'py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition flex items-center justify-center gap-1.5';
                 addrBox.classList.add('hidden');
             }
             renderCart();
@@ -704,6 +733,7 @@
                 switchView('admin');
                 renderAdminOrders();
                 renderAdminCustomers();
+                updateAdminStats();
             } else {
                 document.getElementById('admin-pin-modal').classList.remove('hidden');
                 document.getElementById('admin-pin-input').value = '';
@@ -723,6 +753,7 @@
                 switchView('admin');
                 renderAdminOrders();
                 renderAdminCustomers();
+                updateAdminStats();
             } else {
                 showToast('Galat Admin Code! Please try again.', 'red');
             }
@@ -940,7 +971,14 @@
             else bar.classList.add('hidden');
         }
 
-        window.openCartDrawer = () => { document.getElementById('cart-drawer').classList.remove('hidden'); renderCart(); };
+        window.openCartDrawer = () => {
+            document.getElementById('cart-drawer').classList.remove('hidden');
+            if (isDeliveryBlocked() && orderType === 'delivery') {
+                setOrderType('pickup');
+            } else {
+                setOrderType(orderType);
+            }
+        };
         window.closeCartDrawer = () => document.getElementById('cart-drawer').classList.add('hidden');
 
         window.toggleFreeCategoryRedeem = function(cat) {
@@ -990,13 +1028,19 @@
                 </div>`;
             }).join('');
 
+            // Sync blocked state live
+            const blocked = isDeliveryBlocked();
+            document.getElementById('delivery-closed-notice').classList.toggle('hidden', !blocked);
+            const deliveryBtn = document.getElementById('btn-order-delivery');
+            deliveryBtn.disabled = blocked;
+
             // Delivery fee calculation
             const deliveryFee = calculateDeliveryFee(subtotal);
             const deliveryRow = document.getElementById('cart-delivery-row');
             const deliveryFeeEl = document.getElementById('cart-delivery-fee');
             const deliveryBadge = document.getElementById('delivery-charge-badge');
 
-            if (orderType === 'delivery') {
+            if (orderType === 'delivery' && !blocked) {
                 deliveryRow.classList.remove('hidden');
                 if (deliveryFee === 0) {
                     deliveryFeeEl.innerHTML = '<span class="text-emerald-400 font-extrabold">FREE</span>';
@@ -1061,6 +1105,12 @@
             }
             const entries = Object.entries(cart);
             if (entries.length === 0) return;
+
+            if (orderType === 'delivery' && isDeliveryBlocked()) {
+                setOrderType('pickup');
+                showToast('Home Delivery raat 10:00 PM se subah 9:00 AM tak band hai! Order canceled.', 'red');
+                return;
+            }
 
             let address = '';
             let landmark = '';
@@ -1311,10 +1361,24 @@
             const preparing = allOrders.filter(o => o.status === 'Preparing').length;
             const done = allOrders.filter(o => o.status === 'Done').length;
             const sales = allOrders.filter(o => o.status === 'Done').reduce((s, o) => s + (o.total || 0), 0);
+
+            // Today's Income calculation (local date match)
+            const now = new Date();
+            const todaySales = allOrders
+                .filter(o => {
+                    if (o.status !== 'Done' || !o.createdAt) return false;
+                    const d = new Date(o.createdAt);
+                    return d.getDate() === now.getDate() &&
+                           d.getMonth() === now.getMonth() &&
+                           d.getFullYear() === now.getFullYear();
+                })
+                .reduce((s, o) => s + (o.total || 0), 0);
+
             document.getElementById('admin-pending-count').textContent = pending;
             document.getElementById('stat-pending').textContent = pending;
             document.getElementById('stat-preparing').textContent = preparing;
             document.getElementById('stat-done').textContent = done;
+            document.getElementById('stat-today-sales').textContent = `₹${todaySales}`;
             document.getElementById('stat-sales').textContent = `₹${sales}`;
         }
 
@@ -1442,6 +1506,24 @@
             }
         };
 
+        // Delete Customer from Firestore (Admin only)
+        window.deleteCustomer = async function(phone, name) {
+            const ok = confirm(`Kya aap "${name}" (+91 ${phone}) ko permanently delete karna chahte hain?`);
+            if (!ok) return;
+
+            try {
+                if (firebaseReady && db) {
+                    await deleteDoc(doc(db, 'pd_customers', phone));
+                    showToast(`Customer "${name}" delete ho gaya!`, 'emerald');
+                } else {
+                    showToast('Database not connected.', 'red');
+                }
+            } catch (err) {
+                console.error('Delete customer error:', err);
+                showToast('Delete failed. Check Firestore rules.', 'red');
+            }
+        };
+
         window.renderAdminCustomers = function() {
             const container = document.getElementById('admin-customers-list');
             const query = (document.getElementById('admin-customer-search').value || '').toLowerCase().trim();
@@ -1465,6 +1547,8 @@
                 const verifyMsg = `Hi ${c.name}! 🐼💕 Welcome to Panda Dumplings! Bas ek quick hello yeh check karne ke liye ki aapka WhatsApp number active hai. Good Food | Great Vibes! 🥟✨`;
                 const verifyUrl = `https://wa.me/91${c.phone}?text=${encodeURIComponent(verifyMsg)}`;
 
+                const safeName = (c.name || '').replace(/'/g, "\\'");
+
                 return `
                 <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800 space-y-3">
                     <div class="flex items-start justify-between gap-2">
@@ -1480,9 +1564,12 @@
                                 </a>
                             </div>
                         </div>
-                        <div class="text-right">
+                        <div class="text-right flex flex-col items-end gap-1.5">
                             <span class="bg-yellow-400/20 text-yellow-400 text-xs font-extrabold px-2.5 py-1 rounded-full">${c.totalDoneOrders || 0} Done</span>
-                            ${(c.couponsAvailable || 0) > 0 ? `<div class="text-[10px] font-bold text-emerald-400 mt-1">₹100 Coupon ×${c.couponsAvailable}</div>` : ''}
+                            ${(c.couponsAvailable || 0) > 0 ? `<div class="text-[10px] font-bold text-emerald-400">₹100 Coupon ×${c.couponsAvailable}</div>` : ''}
+                            <button onclick="deleteCustomer('${c.phone}', '${safeName}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500/15 hover:bg-red-500/30 border border-red-500/40 text-red-400 text-[10px] font-bold transition">
+                                <i class="ph-bold ph-trash"></i> Delete
+                            </button>
                         </div>
                     </div>
 
