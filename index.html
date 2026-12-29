@@ -450,7 +450,6 @@
     <!-- ==================== SCRIPT ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, updateDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // -----------------------------------------------------------
@@ -518,10 +517,20 @@
         });
 
         // -----------------------------------------------------------
-        // 2. STATE & FIREBASE
+        // 2. STATE & FIREBASE (YOUR REAL PROJECT)
         // -----------------------------------------------------------
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'panda-dumplings-app';
-        let db = null, auth = null, currentUser = null, firebaseReady = false;
+        const firebaseConfig = {
+            apiKey: "AIzaSyCHYZPmGhqpHdt3hH1MWRGMreLaoUf74Aw",
+            authDomain: "panda-dumplings.firebaseapp.com",
+            projectId: "panda-dumplings",
+            storageBucket: "panda-dumplings.firebasestorage.app",
+            messagingSenderId: "225912276354",
+            appId: "1:225912276354:web:9e42cf7539f2f38090fb9b",
+            measurementId: "G-MHKQ1G3F6S"
+        };
+
+        let db = null;
+        let firebaseReady = false;
 
         let activeCustomer = null;
         let cart = {};
@@ -535,31 +544,20 @@
 
         async function initFirebase() {
             try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
-                auth = getAuth(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                currentUser = auth.currentUser;
                 firebaseReady = true;
                 startRealtimeListeners();
             } catch (err) {
                 console.error('Firebase init error:', err);
+                showToast('Database connection error. Check internet or Firebase rules.', 'red');
             }
         }
 
         function startRealtimeListeners() {
-            if (!firebaseReady || !currentUser) return;
+            if (!firebaseReady || !db) return;
 
-            const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'pd_orders');
+            const ordersCol = collection(db, 'pd_orders');
             onSnapshot(ordersCol, (snap) => {
                 allOrders = snap.docs
                     .map(d => ({ id: d.id, ...d.data() }))
@@ -569,7 +567,7 @@
                 updateAdminStats();
             }, (err) => console.error('Orders snapshot error:', err));
 
-            const custCol = collection(db, 'artifacts', appId, 'public', 'data', 'pd_customers');
+            const custCol = collection(db, 'pd_customers');
             onSnapshot(custCol, (snap) => {
                 allCustomers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 if (activeCustomer) {
@@ -675,9 +673,7 @@
             if (phone.length === 0) return { valid: false, message: '10-digit WhatsApp number dalein.' };
             if (phone.length !== 10) return { valid: false, message: 'Number exact 10 digits ka hona chahiye.' };
             if (!/^[6-9]/.test(phone)) return { valid: false, message: 'Valid Indian mobile number 6, 7, 8 ya 9 se start hona chahiye.' };
-            // Reject all-same digits (e.g., 9999999999, 0000000000)
             if (/^(\d)\1{9}$/.test(phone)) return { valid: false, message: 'Fake number lag raha hai! Kripya apna asli WhatsApp number dalein.' };
-            // Reject obvious sequential patterns
             const fakePatterns = ['1234567890', '0123456789', '9876543210', '0987654321', '1234512345', '9876598765'];
             if (fakePatterns.includes(phone)) return { valid: false, message: 'Yeh dummy/sequential number valid nahi hai. Apna asli WhatsApp number dalein.' };
             return { valid: true, phone, message: '' };
@@ -749,9 +745,9 @@
 
             const phone = phoneCheck.phone;
 
-            if (firebaseReady && currentUser) {
+            if (firebaseReady && db) {
                 try {
-                    const custRef = doc(db, 'artifacts', appId, 'public', 'data', 'pd_customers', phone);
+                    const custRef = doc(db, 'pd_customers', phone);
                     const snap = await getDoc(custRef);
                     if (snap.exists()) {
                         activeCustomer = { ...snap.data(), name, waConfirmed: true };
@@ -769,19 +765,12 @@
                     }
                 } catch (err) {
                     console.error('Auth error:', err);
-                    showToast('Could not save profile.', 'red');
+                    showToast('Could not save profile to Firebase.', 'red');
                     return;
                 }
             } else {
-                let existing = allCustomers.find(c => c.phone === phone);
-                if (!existing) {
-                    existing = { phone, name, waConfirmed: true, totalDoneOrders: 0, couponsAvailable: 0, stamps: emptyStampsObj(), createdAt: Date.now() };
-                    allCustomers.push(existing);
-                } else {
-                    existing.name = name;
-                    existing.waConfirmed = true;
-                }
-                activeCustomer = existing;
+                showToast('Database not connected. Please refresh.', 'red');
+                return;
             }
 
             closeAuthModal();
@@ -1007,18 +996,17 @@
             };
 
             try {
-                if (firebaseReady && currentUser) {
-                    const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'pd_orders');
+                if (firebaseReady && db) {
+                    const ordersCol = collection(db, 'pd_orders');
                     await addDoc(ordersCol, orderData);
-                    const custRef = doc(db, 'artifacts', appId, 'public', 'data', 'pd_customers', activeCustomer.phone);
+                    const custRef = doc(db, 'pd_customers', activeCustomer.phone);
                     const updates = {};
                     freeCats.forEach(cat => { updates[`stamps.${cat}`] = 0; });
                     if (usedCoupon) updates.couponsAvailable = increment(-1);
                     if (Object.keys(updates).length > 0) await updateDoc(custRef, updates);
                 } else {
-                    allOrders.unshift({ id: 'local_' + Date.now(), ...orderData });
-                    freeCats.forEach(cat => { activeCustomer.stamps[cat] = 0; });
-                    if (usedCoupon) activeCustomer.couponsAvailable = Math.max(0, (activeCustomer.couponsAvailable || 0) - 1);
+                    showToast('Database not ready. Please try again.', 'red');
+                    return;
                 }
 
                 cart = {};
@@ -1032,7 +1020,7 @@
                 switchView('orders');
             } catch (err) {
                 console.error('Place order error:', err);
-                showToast('Order error. Please try again.', 'red');
+                showToast('Order error. Check Firestore rules.', 'red');
             }
         };
 
@@ -1167,7 +1155,6 @@
             if (order.status === 'Cancelled') {
                 return `Hi ${name}! 🐼💔 Sorry, aapka order #${id} (${itemsText}) abhi cancel ho gaya hai. Koi bhi help chahiye ho toh reply karein, always here for you! 🙏`;
             }
-            // Pending / Received
             return `Hey ${name}! 🐼💕 Panda Dumplings pe aapka pyaara sa order (#${id}) mil gaya hai! Items: ${itemsText} (Total: ₹${total}). Bas thodi si der, aapke liye garma-garam ban raha hai! 🥟✨`;
         }
 
@@ -1262,15 +1249,15 @@
             const shouldAwardStamps = (newStatus === 'Done' && !order.stampsAwarded);
 
             try {
-                if (firebaseReady && currentUser) {
-                    const orderRef = doc(db, 'artifacts', appId, 'public', 'data', 'pd_orders', orderId);
+                if (firebaseReady && db) {
+                    const orderRef = doc(db, 'pd_orders', orderId);
                     await updateDoc(orderRef, {
                         status: newStatus,
                         stampsAwarded: shouldAwardStamps ? true : order.stampsAwarded
                     });
 
                     if (shouldAwardStamps) {
-                        const custRef = doc(db, 'artifacts', appId, 'public', 'data', 'pd_customers', order.customerPhone);
+                        const custRef = doc(db, 'pd_customers', order.customerPhone);
                         const custSnap = await getDoc(custRef);
                         if (custSnap.exists()) {
                             const cData = custSnap.data();
@@ -1290,21 +1277,6 @@
                     } else {
                         showToast(`Status updated: ${newStatus}`, 'yellow');
                     }
-                } else {
-                    order.status = newStatus;
-                    if (shouldAwardStamps) {
-                        order.stampsAwarded = true;
-                        const c = allCustomers.find(x => x.phone === order.customerPhone);
-                        if (c) {
-                            c.totalDoneOrders = (c.totalDoneOrders || 0) + 1;
-                            const cats = [...new Set((order.items || []).map(i => i.cat))];
-                            cats.forEach(cat => { c.stamps[cat] = Math.min(6, (c.stamps[cat] || 0) + 1); });
-                            if (c.totalDoneOrders % 20 === 0) c.couponsAvailable = (c.couponsAvailable || 0) + 1;
-                        }
-                    }
-                    renderAdminOrders();
-                    renderAdminCustomers();
-                    updateAdminStats();
                 }
             } catch (err) {
                 console.error('Update error:', err);
