@@ -120,13 +120,13 @@
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-[#18181b] to-red-950/60 border border-yellow-500/30 p-5 sm:p-7 shadow-2xl">
                 <div class="relative z-10 max-w-xl">
                     <span class="inline-flex items-center gap-1.5 bg-yellow-400/15 text-yellow-400 border border-yellow-400/30 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-                        <i class="ph-fill ph-sparkle"></i> 6 Stamps = 1 FREE Meal • 20 Orders = ₹100 OFF
+                        <i class="ph-fill ph-sparkle"></i> 6 Stamps = 1 FREE Meal • Home Delivery Available
                     </span>
                     <h2 class="font-display text-2xl sm:text-3xl font-black leading-tight text-white">
                         The Taste You Love! <span class="text-yellow-400">Good Food | Great Vibes</span>
                     </h2>
                     <p class="text-zinc-300 text-xs sm:text-sm mt-2">
-                        Always Here for You — Apna WhatsApp number link karein aur har order ke saath category-wise stamps collect karein!
+                        Ghar baithe order karein! <strong class="text-yellow-400">₹249 se upar FREE Delivery</strong> (₹100–₹249: ₹30 | below ₹100: ₹40).
                     </p>
                     <div class="flex flex-wrap gap-2.5 mt-4">
                         <button onclick="switchView('loyalty')" class="bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-yellow-500/20 transition flex items-center gap-1.5">
@@ -184,7 +184,7 @@
             <div class="bg-zinc-900 rounded-2xl p-5 sm:p-6 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="font-display text-xl sm:text-2xl font-black text-yellow-400">My Stamps & Coupons</h2>
-                    <p class="text-xs sm:text-sm text-zinc-400 mt-1">Har category ke 6 stamps hone par <strong class="text-white">USI category ka 1 meal FREE</strong> milega!</p>
+                    <p class="text-xs sm:text-sm text-zinc-400 mt-1">Har category ke 6 stamps hone par <strong class="text-white">USI category ka 1 meal FREE</strong> milega! (Limit: 1 stamp per category per day)</p>
                 </div>
                 <div class="bg-zinc-950 border border-zinc-800 px-4 py-2.5 rounded-xl text-sm">
                     <span class="text-zinc-500 text-[11px] block">Linked WhatsApp</span>
@@ -252,7 +252,7 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Order Control (PIN: 1634)
                     </span>
                     <h2 class="font-display text-xl sm:text-2xl font-black text-white mt-1">Panda Admin Dashboard</h2>
-                    <p class="text-xs text-zinc-400">Order Done karte hi stamps & 20-order coupon automatically credit honge.</p>
+                    <p class="text-xs text-zinc-400">Order Done karte hi stamps (1/day per category) & 20-order coupon credit honge.</p>
                 </div>
                 <div class="flex gap-2">
                     <button onclick="switchAdminTab('orders')" id="admin-tab-orders" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-yellow-400 text-black transition">
@@ -344,14 +344,46 @@
             <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-900">
                 <div>
                     <h3 class="font-display font-black text-lg text-yellow-400">Aapka Order Cart</h3>
-                    <p class="text-xs text-zinc-400" id="cart-customer-hint">Review items & apply rewards</p>
+                    <p class="text-xs text-zinc-400" id="cart-customer-hint">Review items & choose pickup/delivery</p>
                 </div>
                 <button onclick="closeCartDrawer()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-white">
                     <i class="ph-bold ph-x"></i>
                 </button>
             </div>
 
-            <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+            <div class="flex-1 overflow-y-auto p-5 space-y-4">
+                <!-- Cart Items -->
+                <div id="cart-items-container" class="space-y-3"></div>
+
+                <!-- Order Type Toggle (Pickup vs Home Delivery) -->
+                <div id="order-type-section" class="hidden space-y-3 pt-2 border-t border-zinc-800">
+                    <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Order Type</p>
+                    <div class="grid grid-cols-2 gap-2 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+                        <button type="button" id="btn-order-pickup" onclick="setOrderType('pickup')" class="py-2 rounded-lg text-xs font-extrabold bg-yellow-400 text-black transition flex items-center justify-center gap-1.5">
+                            🛍️ Pickup
+                        </button>
+                        <button type="button" id="btn-order-delivery" onclick="setOrderType('delivery')" class="py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition flex items-center justify-center gap-1.5">
+                            🏠 Home Delivery
+                        </button>
+                    </div>
+
+                    <!-- Delivery Address Box -->
+                    <div id="delivery-address-box" class="hidden bg-zinc-900 border border-yellow-400/40 rounded-xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-bold text-yellow-400">📍 Delivery Details</p>
+                            <span id="delivery-charge-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300"></span>
+                        </div>
+                        <p class="text-[10px] text-zinc-400 leading-tight">
+                            Above ₹249: <strong class="text-emerald-400">FREE</strong> • ₹100–₹249: <strong class="text-white">₹30</strong> • Below ₹100: <strong class="text-white">₹40</strong>
+                        </p>
+                        <textarea id="delivery-address-input" rows="2" placeholder="Full Address (House/Flat No., Gali/Sector, Area) *" class="w-full px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-xs text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"></textarea>
+                        <input type="text" id="delivery-landmark-input" placeholder="Landmark (e.g., Near Mandir / Gate No. 2)" class="w-full px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-xs text-white focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                        <p class="text-[10px] text-green-400 font-semibold flex items-center gap-1">
+                            <i class="ph-bold ph-whatsapp-logo"></i> Order ke baad easy delivery ke liye apni current location WhatsApp par zaroor bhejein!
+                        </p>
+                    </div>
+                </div>
+            </div>
 
             <div class="p-5 border-t border-zinc-800 bg-zinc-900 space-y-3">
                 <div id="cart-free-meal-box" class="hidden space-y-2"></div>
@@ -371,6 +403,10 @@
                     <div class="flex justify-between text-zinc-400">
                         <span>Subtotal</span>
                         <span id="cart-subtotal" class="font-semibold text-white">₹0</span>
+                    </div>
+                    <div id="cart-delivery-row" class="hidden flex justify-between text-zinc-300 text-xs">
+                        <span>Delivery Charge</span>
+                        <span id="cart-delivery-fee" class="font-bold text-white">₹0</span>
                     </div>
                     <div id="cart-discount-row" class="hidden flex justify-between text-emerald-400 font-bold">
                         <span>Rewards / Coupon Discount</span>
@@ -517,7 +553,7 @@
         });
 
         // -----------------------------------------------------------
-        // 2. STATE & FIREBASE (YOUR REAL PROJECT)
+        // 2. STATE & FIREBASE
         // -----------------------------------------------------------
         const firebaseConfig = {
             apiKey: "AIzaSyCHYZPmGhqpHdt3hH1MWRGMreLaoUf74Aw",
@@ -534,6 +570,7 @@
 
         let activeCustomer = null;
         let cart = {};
+        let orderType = 'pickup'; // 'pickup' | 'delivery'
         let selectedFreeCategories = [];
         let allOrders = [];
         let allCustomers = [];
@@ -581,6 +618,32 @@
                 document.getElementById('admin-customer-count').textContent = allCustomers.length;
             }, (err) => console.error('Customers snapshot error:', err));
         }
+
+        // Delivery fee calculator
+        function calculateDeliveryFee(subtotal) {
+            if (orderType !== 'delivery') return 0;
+            if (subtotal > 249) return 0;   // Above 249 -> FREE
+            if (subtotal < 100) return 40;  // Below 100 -> ₹40
+            return 30;                      // 100 to 249 -> ₹30
+        }
+
+        window.setOrderType = function(type) {
+            orderType = type;
+            const pickupBtn = document.getElementById('btn-order-pickup');
+            const deliveryBtn = document.getElementById('btn-order-delivery');
+            const addrBox = document.getElementById('delivery-address-box');
+
+            if (type === 'delivery') {
+                deliveryBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-yellow-400 text-black transition flex items-center justify-center gap-1.5';
+                pickupBtn.className = 'py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition flex items-center justify-center gap-1.5';
+                addrBox.classList.remove('hidden');
+            } else {
+                pickupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-yellow-400 text-black transition flex items-center justify-center gap-1.5';
+                deliveryBtn.className = 'py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition flex items-center justify-center gap-1.5';
+                addrBox.classList.add('hidden');
+            }
+            renderCart();
+        };
 
         // -----------------------------------------------------------
         // 3. UI HELPERS
@@ -666,7 +729,7 @@
         };
 
         // -----------------------------------------------------------
-        // 4. CUSTOMER AUTH
+        // 4. CUSTOMER AUTH (WITH NAME VERIFICATION)
         // -----------------------------------------------------------
         function checkIndianWhatsAppNumber(raw) {
             const phone = (raw || '').trim().replace(/\D/g, '');
@@ -750,8 +813,17 @@
                     const custRef = doc(db, 'pd_customers', phone);
                     const snap = await getDoc(custRef);
                     if (snap.exists()) {
-                        activeCustomer = { ...snap.data(), name, waConfirmed: true };
-                        await updateDoc(custRef, { name, waConfirmed: true });
+                        const existingData = snap.data();
+                        const savedName = (existingData.name || '').trim().toLowerCase();
+                        const enteredName = name.trim().toLowerCase();
+
+                        if (savedName && savedName !== enteredName) {
+                            showToast(`Yeh number "${existingData.name}" ke naam se registered hai! Apna khud ka WhatsApp number use karein.`, 'red');
+                            return;
+                        }
+
+                        activeCustomer = { ...existingData, name: existingData.name, waConfirmed: true };
+                        await updateDoc(custRef, { waConfirmed: true });
                     } else {
                         activeCustomer = {
                             phone, name,
@@ -759,6 +831,7 @@
                             totalDoneOrders: 0,
                             couponsAvailable: 0,
                             stamps: emptyStampsObj(),
+                            lastStampDate: {},
                             createdAt: Date.now()
                         };
                         await setDoc(custRef, activeCustomer);
@@ -775,7 +848,7 @@
 
             closeAuthModal();
             syncCustomerUI();
-            showToast(`Hey ${name}! Aapka account linked hai! 🐼💕`, 'yellow');
+            showToast(`Hey ${activeCustomer.name}! Aapka account linked hai! 🐼💕`, 'yellow');
         };
 
         function syncCustomerUI() {
@@ -879,12 +952,15 @@
 
         window.renderCart = function() {
             const container = document.getElementById('cart-items-container');
+            const orderTypeSec = document.getElementById('order-type-section');
             const entries = Object.entries(cart);
 
             if (entries.length === 0) {
                 container.innerHTML = `<div class="text-center py-12 text-zinc-500"><div class="text-5xl mb-2">🛒</div><p class="font-bold text-sm text-zinc-300">Aapka cart khaali hai</p><p class="text-xs mt-1">Menu se items add karein!</p></div>`;
+                orderTypeSec.classList.add('hidden');
                 document.getElementById('cart-subtotal').textContent = '₹0';
                 document.getElementById('cart-grand-total').textContent = '₹0';
+                document.getElementById('cart-delivery-row').classList.add('hidden');
                 document.getElementById('cart-discount-row').classList.add('hidden');
                 document.getElementById('cart-coupon-box').classList.add('hidden');
                 document.getElementById('cart-free-meal-box').classList.add('hidden');
@@ -892,6 +968,7 @@
                 return;
             }
 
+            orderTypeSec.classList.remove('hidden');
             document.getElementById('place-order-btn').disabled = false;
             let subtotal = 0;
 
@@ -912,6 +989,27 @@
                     </div>
                 </div>`;
             }).join('');
+
+            // Delivery fee calculation
+            const deliveryFee = calculateDeliveryFee(subtotal);
+            const deliveryRow = document.getElementById('cart-delivery-row');
+            const deliveryFeeEl = document.getElementById('cart-delivery-fee');
+            const deliveryBadge = document.getElementById('delivery-charge-badge');
+
+            if (orderType === 'delivery') {
+                deliveryRow.classList.remove('hidden');
+                if (deliveryFee === 0) {
+                    deliveryFeeEl.innerHTML = '<span class="text-emerald-400 font-extrabold">FREE</span>';
+                    deliveryBadge.textContent = '🎉 FREE Delivery!';
+                    deliveryBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
+                } else {
+                    deliveryFeeEl.textContent = `₹${deliveryFee}`;
+                    deliveryBadge.textContent = `+₹${deliveryFee} fee`;
+                    deliveryBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-yellow-400/20 text-yellow-400';
+                }
+            } else {
+                deliveryRow.classList.add('hidden');
+            }
 
             let freeDiscount = 0;
             const freeBox = document.getElementById('cart-free-meal-box');
@@ -943,7 +1041,7 @@
             const couponDiscount = applyCoupon ? 100 : 0;
 
             const totalDiscount = freeDiscount + couponDiscount;
-            const grandTotal = Math.max(0, subtotal - totalDiscount);
+            const grandTotal = Math.max(0, subtotal - totalDiscount) + deliveryFee;
 
             document.getElementById('cart-subtotal').textContent = `₹${subtotal}`;
             document.getElementById('cart-grand-total').textContent = `₹${grandTotal}`;
@@ -964,18 +1062,31 @@
             const entries = Object.entries(cart);
             if (entries.length === 0) return;
 
+            let address = '';
+            let landmark = '';
+            if (orderType === 'delivery') {
+                address = document.getElementById('delivery-address-input').value.trim();
+                landmark = document.getElementById('delivery-landmark-input').value.trim();
+                if (address.length < 5) {
+                    showToast('Kripya poora delivery address dalein!', 'red');
+                    document.getElementById('delivery-address-input').focus();
+                    return;
+                }
+            }
+
             const items = entries.map(([id, qty]) => {
                 const it = MENU_ITEMS.find(x => x.id === id);
                 return { id: it.id, name: it.name, price: it.price, qty, cat: it.cat };
             });
 
             const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+            const deliveryFee = calculateDeliveryFee(subtotal);
             const freeCats = [...selectedFreeCategories];
             const freeDiscount = freeCats.reduce((s, c) => s + (STAMP_CATEGORIES[c]?.defaultFreeValue || 0), 0);
             const usedCoupon = (activeCustomer.couponsAvailable || 0) > 0 && document.getElementById('apply-coupon-checkbox').checked;
             const couponDiscount = usedCoupon ? 100 : 0;
             const totalDiscount = freeDiscount + couponDiscount;
-            const grandTotal = Math.max(0, subtotal - totalDiscount);
+            const grandTotal = Math.max(0, subtotal - totalDiscount) + deliveryFee;
             const note = document.getElementById('cart-order-note').value.trim();
 
             const orderData = {
@@ -983,6 +1094,10 @@
                 customerName: activeCustomer.name,
                 items,
                 categories: [...new Set(items.map(i => i.cat))],
+                orderType,
+                deliveryAddress: address,
+                deliveryLandmark: landmark,
+                deliveryFee,
                 subtotal,
                 freeMealsRedeemed: freeCats,
                 couponUsed: usedCoupon,
@@ -1012,7 +1127,10 @@
                 cart = {};
                 selectedFreeCategories = [];
                 document.getElementById('cart-order-note').value = '';
+                document.getElementById('delivery-address-input').value = '';
+                document.getElementById('delivery-landmark-input').value = '';
                 document.getElementById('apply-coupon-checkbox').checked = false;
+                setOrderType('pickup');
                 closeCartDrawer();
                 renderMenu();
                 updateCartBadges();
@@ -1118,23 +1236,28 @@
                 Cancelled: 'bg-red-500/20 text-red-400 border-red-500/40'
             };
 
-            container.innerHTML = myOrders.map(o => `
+            container.innerHTML = myOrders.map(o => {
+                const isDel = o.orderType === 'delivery';
+                return `
                 <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <div>
+                        <div class="flex items-center gap-2 flex-wrap">
                             <span class="font-display font-black text-sm text-yellow-400">#${o.orderCode || o.id.slice(-5)}</span>
-                            <span class="text-[11px] text-zinc-500 ml-2">${new Date(o.createdAt || Date.now()).toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}</span>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isDel ? 'bg-blue-500/20 text-blue-300' : 'bg-zinc-800 text-zinc-300'}">${isDel ? '🏠 Delivery' : '🛍️ Pickup'}</span>
+                            <span class="text-[11px] text-zinc-500">${new Date(o.createdAt || Date.now()).toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}</span>
                         </div>
                         <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badge[o.status] || badge.Pending}">${o.status}</span>
                     </div>
                     <div class="text-xs text-zinc-300 space-y-0.5">
                         ${(o.items || []).map(it => `<div>• ${it.name} × ${it.qty} (₹${it.price * it.qty})</div>`).join('')}
+                        ${isDel ? `<div class="text-[11px] text-blue-300 pt-1">📍 ${o.deliveryAddress || ''}${o.deliveryLandmark ? ` (${o.deliveryLandmark})` : ''}</div>` : ''}
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-zinc-800">
-                        <span class="font-display font-black text-base text-white">Total: ₹${o.total}</span>
-                        ${o.status === 'Done' ? `<span class="text-[11px] font-bold text-emerald-400">✅ Stamps Added!</span>` : `<span class="text-[11px] text-zinc-500">Done hone par stamps add honge</span>`}
+                        <span class="font-display font-black text-base text-white">Total: ₹${o.total}${isDel && o.deliveryFee ? ` <span class="text-[10px] text-zinc-400 font-normal">(incl. ₹${o.deliveryFee} delivery)</span>` : ''}</span>
+                        ${o.status === 'Done' ? `<span class="text-[11px] font-bold text-emerald-400">✅ Completed</span>` : `<span class="text-[11px] text-zinc-500">Done hone par stamps update honge</span>`}
                     </div>
-                </div>`).join('');
+                </div>`;
+            }).join('');
         }
 
         // -----------------------------------------------------------
@@ -1145,17 +1268,20 @@
             const id = order.orderCode || order.id.slice(-5);
             const itemsText = (order.items || []).map(i => `${i.name} ×${i.qty}`).join(', ');
             const total = order.total;
+            const isDel = order.orderType === 'delivery';
+            const locationNote = isDel ? `\n\n📍 Easy delivery ke liye kripya apni current location WhatsApp par send kar dein!` : '';
 
             if (order.status === 'Preparing') {
-                return `Hi ${name}! 👨‍🍳🔥 Panda Chef aapke ${itemsText} ko full pyaar aur tadke ke saath bana rahe hain! Jaldi hi ready ho jayega! 🐼💛`;
+                return `Hi ${name}! 👨‍🍳🔥 Panda Chef aapke ${itemsText} ko full pyaar aur tadke ke saath bana rahe hain! Jaldi hi ready ho jayega! 🐼💛${locationNote}`;
             }
             if (order.status === 'Done') {
-                return `Yayyy ${name}! 🎉🐼 Aapka order #${id} (${itemsText}) ready/done ho chuka hai! Hope aapko har bite pasand aaye! 💕 Ek baar humare page par visit karke apna updated milestone progress zaroor dekh aao—kuch cute rewards aapka intezaar kar rahe hain! — Good Food, Great Vibes! 🥟☕`;
+                const delText = isDel ? 'dispatch/deliver' : 'ready/done';
+                return `Yayyy ${name}! 🎉🐼 Aapka order #${id} (${itemsText}) ${delText} ho chuka hai! Hope aapko har bite pasand aaye! 💕 Ek baar humare page par visit karke apna updated milestone progress zaroor dekh aao—kuch cute rewards aapka intezaar kar rahe hain! — Good Food, Great Vibes! 🥟☕`;
             }
             if (order.status === 'Cancelled') {
                 return `Hi ${name}! 🐼💔 Sorry, aapka order #${id} (${itemsText}) abhi cancel ho gaya hai. Koi bhi help chahiye ho toh reply karein, always here for you! 🙏`;
             }
-            return `Hey ${name}! 🐼💕 Panda Dumplings pe aapka pyaara sa order (#${id}) mil gaya hai! Items: ${itemsText} (Total: ₹${total}). Bas thodi si der, aapke liye garma-garam ban raha hai! 🥟✨`;
+            return `Hey ${name}! 🐼💕 Panda Dumplings pe aapka pyaara sa order (#${id}) mil gaya hai! Items: ${itemsText} (Total: ₹${total}${isDel ? `, Home Delivery${order.deliveryFee === 0 ? ' - FREE' : ` +₹${order.deliveryFee}`}` : ''}). Bas thodi si der, aapke liye garma-garam ban raha hai! 🥟✨${locationNote}`;
         }
 
         window.switchAdminTab = function(tab) {
@@ -1202,14 +1328,19 @@
             }
 
             container.innerHTML = list.map(o => {
+                const isDel = o.orderType === 'delivery';
                 const waMsg = buildCuteOrderWhatsApp(o);
                 const waUrl = `https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(waMsg)}`;
+                const locMsg = `Hi ${o.customerName}! 🐼 Easy delivery ke liye kripya apni current location WhatsApp par send kar dein (Order #${o.orderCode || o.id.slice(-5)}). Shukriya! 📍`;
+                const locUrl = `https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(locMsg)}`;
+
                 return `
-                <div class="bg-zinc-900 rounded-2xl p-4 sm:p-5 border border-zinc-800 space-y-3 shadow-lg">
+                <div class="bg-zinc-900 rounded-2xl p-4 sm:p-5 border ${isDel ? 'border-blue-500/40' : 'border-zinc-800'} space-y-3 shadow-lg">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-display font-black text-base text-yellow-400">#${o.orderCode || o.id.slice(-5)}</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isDel ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40' : 'bg-zinc-800 text-zinc-300'}">${isDel ? '🏠 Home Delivery' : '🛍️ Pickup'}</span>
                                 <span class="text-xs font-bold text-white">${o.customerName}</span>
                                 <span class="text-xs text-zinc-400">+91 ${o.customerPhone}</span>
                             </div>
@@ -1222,8 +1353,15 @@
                         }">${o.status}</span>
                     </div>
 
+                    ${isDel ? `
+                    <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-3 text-xs text-blue-200 space-y-1">
+                        <p class="font-bold text-blue-300">📍 Delivery Address:</p>
+                        <p>${o.deliveryAddress || 'Not provided'}${o.deliveryLandmark ? ` <span class="text-zinc-400">(Landmark: ${o.deliveryLandmark})</span>` : ''}</p>
+                    </div>` : ''}
+
                     <div class="bg-zinc-950 rounded-xl p-3 text-xs text-zinc-300 space-y-1 border border-zinc-800">
                         ${(o.items || []).map(i => `<div class="flex justify-between"><span>${i.name} × ${i.qty}</span><span class="font-bold text-white">₹${i.price * i.qty}</span></div>`).join('')}
+                        ${isDel ? `<div class="flex justify-between text-zinc-400 pt-1"><span>Delivery Charge</span><span class="font-bold ${o.deliveryFee === 0 ? 'text-emerald-400' : 'text-white'}">${o.deliveryFee === 0 ? 'FREE' : `₹${o.deliveryFee}`}</span></div>` : ''}
                         ${o.note ? `<p class="text-yellow-400 font-semibold pt-1">Note: ${o.note}</p>` : ''}
                         <div class="flex justify-between font-display font-black text-sm text-yellow-400 pt-1.5 border-t border-zinc-800">
                             <span>Total Payable</span><span>₹${o.total}</span>
@@ -1235,9 +1373,12 @@
                         <button onclick="updateOrderStatus('${o.id}', 'Preparing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition">Preparing</button>
                         <button onclick="updateOrderStatus('${o.id}', 'Done')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-black transition">✅ Done (+Stamps)</button>
                         <button onclick="updateOrderStatus('${o.id}', 'Cancelled')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 hover:bg-red-500/30 transition">Cancel</button>
-                        <a href="${waUrl}" target="_blank" class="ml-auto px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-green-600 hover:bg-green-500 text-white flex items-center gap-1.5 transition">
-                            <i class="ph-bold ph-whatsapp-logo text-sm"></i> Send WhatsApp
-                        </a>
+                        <div class="ml-auto flex gap-2">
+                            ${isDel ? `<a href="${locUrl}" target="_blank" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1 transition">📍 Ask Location</a>` : ''}
+                            <a href="${waUrl}" target="_blank" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-green-600 hover:bg-green-500 text-white flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-whatsapp-logo text-sm"></i> Send WhatsApp
+                            </a>
+                        </div>
                     </div>
                 </div>`;
             }).join('');
@@ -1263,16 +1404,33 @@
                             const cData = custSnap.data();
                             const newTotal = (cData.totalDoneOrders || 0) + 1;
                             const newStamps = { ...emptyStampsObj(), ...(cData.stamps || {}) };
+                            const lastStampDate = { ...(cData.lastStampDate || {}) };
+                            const todayStr = new Date().toISOString().split('T')[0];
+
                             const cats = [...new Set((order.items || []).map(i => i.cat))];
-                            cats.forEach(cat => { newStamps[cat] = Math.min(6, (newStamps[cat] || 0) + 1); });
+                            let addedCats = [];
+
+                            cats.forEach(cat => {
+                                if (lastStampDate[cat] !== todayStr) {
+                                    newStamps[cat] = Math.min(6, (newStamps[cat] || 0) + 1);
+                                    lastStampDate[cat] = todayStr;
+                                    addedCats.push(STAMP_CATEGORIES[cat]?.label || cat);
+                                }
+                            });
 
                             const unlockedCoupon = (newTotal > 0 && newTotal % 20 === 0);
                             await updateDoc(custRef, {
                                 totalDoneOrders: newTotal,
                                 stamps: newStamps,
+                                lastStampDate: lastStampDate,
                                 couponsAvailable: (cData.couponsAvailable || 0) + (unlockedCoupon ? 1 : 0)
                             });
-                            showToast(`Done! Stamps added for ${order.customerName} 🐼`, 'emerald');
+
+                            if (addedCats.length > 0) {
+                                showToast(`Done! Stamps added for: ${addedCats.join(', ')} 🐼`, 'emerald');
+                            } else {
+                                showToast(`Done! (Aaj ka daily stamp limit full tha)`, 'yellow');
+                            }
                         }
                     } else {
                         showToast(`Status updated: ${newStatus}`, 'yellow');
@@ -1298,8 +1456,12 @@
 
             container.innerHTML = list.map(c => {
                 const stamps = { ...emptyStampsObj(), ...(c.stamps || {}) };
-                const waMsg = `Hi ${c.name}! 🐼💕 Panda Dumplings ki taraf se ek cute sa reminder — Aapka stamp milestone kahan tak pahuncha hai, ek baar humare page par visit karke zaroor dekh aao! Kuch exciting rewards aapka intezaar kar rahe hain. Jaldi milte hain! 🥟✨`;
-                const waUrl = `https://wa.me/91${c.phone}?text=${encodeURIComponent(waMsg)}`;
+                const stampMsg = `Hi ${c.name}! 🐼💕 Aapka Panda Dumplings stamp progress update:\n• Total Done Orders: ${c.totalDoneOrders || 0}/20\n• Available ₹100 Coupons: ${c.couponsAvailable || 0}\n\nApne 6/6 FREE meal rewards check karne ke liye humare page par visit karein! Good Food | Great Vibes 🥟✨`;
+                const stampWaUrl = `https://wa.me/91${c.phone}?text=${encodeURIComponent(stampMsg)}`;
+
+                const generalMsg = `Hi ${c.name}! 🐼💕 Panda Dumplings me aapko yaad kar rahe hain! Garma-garam momos, egg bun aur chai/coffee ready hai. Aaj aana na bhulein! 🥟☕`;
+                const generalWaUrl = `https://wa.me/91${c.phone}?text=${encodeURIComponent(generalMsg)}`;
+
                 const verifyMsg = `Hi ${c.name}! 🐼💕 Welcome to Panda Dumplings! Bas ek quick hello yeh check karne ke liye ki aapka WhatsApp number active hai. Good Food | Great Vibes! 🥟✨`;
                 const verifyUrl = `https://wa.me/91${c.phone}?text=${encodeURIComponent(verifyMsg)}`;
 
@@ -1335,9 +1497,14 @@
                         }).join('')}
                     </div>
 
-                    <a href="${waUrl}" target="_blank" class="w-full py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
-                        <i class="ph-bold ph-whatsapp-logo text-base"></i> WhatsApp Visit Reminder
-                    </a>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="${stampWaUrl}" target="_blank" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] flex items-center justify-center gap-1 transition">
+                            <i class="ph-bold ph-seal-check text-sm"></i> Stamp Reminder
+                        </a>
+                        <a href="${generalWaUrl}" target="_blank" class="py-2 rounded-xl bg-green-600 hover:bg-green-500 text-white font-extrabold text-[11px] flex items-center justify-center gap-1 transition">
+                            <i class="ph-bold ph-whatsapp-logo text-sm"></i> Visit Reminder
+                        </a>
+                    </div>
                 </div>`;
             }).join('');
         };
