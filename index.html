@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panda Dumplings | Fresh, Steaming & Delicious!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        panda: {
+                            bg: '#0f0f0f',
+                            card: '#18181b',
+                            border: '#27272a',
+                            gold: '#facc15',
+                            amber: '#f59e0b',
+                            red: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: #ffffff;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes slideUp {
+            from { transform: translateY(18px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up { animation: slideUp 0.25s ease-out forwards; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .stamp-slot {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col pb-24 md:pb-10">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-[#0f0f0f]/95 backdrop-blur-md border-b border-zinc-800 shadow-xl">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('menu')">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-yellow-400 to-amber-500 border-2 border-red-500 flex items-center justify-center text-2xl shadow-lg shadow-yellow-500/20">
+                    🐼
+                </div>
+                <div>
+                    <h1 class="font-display font-black text-lg sm:text-xl leading-none tracking-tight text-yellow-400">
+                        PANDA <span class="text-white">DUMPLINGS</span>
+                    </h1>
+                    <p class="text-[10px] sm:text-[11px] text-zinc-400 font-medium mt-0.5">Fresh, Steaming & Delicious!</p>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2">
+                <button id="header-user-btn" onclick="openAuthModal()" class="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-full text-xs font-semibold text-white transition">
+                    <i class="ph-fill ph-user-circle text-yellow-400 text-base"></i>
+                    <span id="header-user-label" class="max-w-[90px] truncate">Login</span>
+                </button>
+                <button onclick="toggleAdminView()" class="flex items-center gap-1.5 bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 px-3 py-1.5 rounded-full text-xs font-bold transition">
+                    <i class="ph-bold ph-shield-check text-sm"></i>
+                    <span class="hidden sm:inline">Admin</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Desktop Sub-Nav -->
+        <nav id="customer-desktop-nav" class="hidden md:block bg-zinc-950 border-t border-zinc-800/80">
+            <div class="max-w-6xl mx-auto px-4 flex gap-6 text-sm font-semibold">
+                <button onclick="switchView('menu')" data-tab="menu" class="nav-tab py-2.5 border-b-2 border-yellow-400 text-yellow-400 flex items-center gap-1.5">
+                    <i class="ph-fill ph-fork-knife"></i> Menu
+                </button>
+                <button onclick="switchView('loyalty')" data-tab="loyalty" class="nav-tab py-2.5 border-b-2 border-transparent text-zinc-400 hover:text-white flex items-center gap-1.5">
+                    <i class="ph-fill ph-seal-check"></i> My Stamps & Coupons
+                </button>
+                <button onclick="switchView('orders')" data-tab="orders" class="nav-tab py-2.5 border-b-2 border-transparent text-zinc-400 hover:text-white flex items-center gap-1.5">
+                    <i class="ph-fill ph-receipt"></i> My Orders
+                </button>
+                <button onclick="openCartDrawer()" class="ml-auto py-2.5 text-yellow-400 hover:text-yellow-300 flex items-center gap-1.5 font-bold">
+                    <i class="ph-fill ph-shopping-bag"></i> Cart (<span class="cart-count-badge">0</span>)
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+    <!-- ==================== MAIN ==================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-10">
+
+        <!-- VIEW 1: MENU -->
+        <section id="view-menu" class="view-section space-y-6 animate-slide-up">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-[#18181b] to-red-950/60 border border-yellow-500/30 p-5 sm:p-7 shadow-2xl">
+                <div class="relative z-10 max-w-xl">
+                    <span class="inline-flex items-center gap-1.5 bg-yellow-400/15 text-yellow-400 border border-yellow-400/30 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+                        <i class="ph-fill ph-sparkle"></i> 6 Stamps = 1 FREE Meal • 20 Orders = ₹100 OFF
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-black leading-tight text-white">
+                        The Taste You Love! <span class="text-yellow-400">Good Food | Great Vibes</span>
+                    </h2>
+                    <p class="text-zinc-300 text-xs sm:text-sm mt-2">
+                        Always Here for You — Apna WhatsApp number link karein aur har order ke saath category-wise stamps collect karein!
+                    </p>
+                    <div class="flex flex-wrap gap-2.5 mt-4">
+                        <button onclick="switchView('loyalty')" class="bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-yellow-500/20 transition flex items-center gap-1.5">
+                            <i class="ph-bold ph-ticket"></i> My Stamps & Coupons
+                        </button>
+                        <button id="hero-login-btn" onclick="openAuthModal()" class="bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-zinc-700 transition">
+                            Enter WhatsApp Number
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden sm:flex absolute -right-2 -bottom-5 text-[110px] opacity-25 select-none pointer-events-none">🥟</div>
+            </div>
+
+            <!-- Logged-in Progress Strip -->
+            <div id="menu-progress-strip" class="hidden bg-zinc-900 border border-yellow-400/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-yellow-400/20 text-yellow-400 flex items-center justify-center font-bold text-lg">🎉</div>
+                    <div>
+                        <p class="text-xs text-zinc-400">Namaste, <span id="strip-name" class="text-white font-bold">Guest</span>!</p>
+                        <p class="text-sm font-bold text-white">
+                            20-Order ₹100 Coupon: <span id="strip-order-count" class="text-yellow-400">0</span>/20 Done
+                        </p>
+                    </div>
+                </div>
+                <div class="w-full sm:w-56">
+                    <div class="h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+                        <div id="strip-progress-bar" class="h-full bg-gradient-to-r from-yellow-400 to-red-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills">
+                <button onclick="filterMenu('all')" data-cat="all" class="cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-yellow-400 text-black shadow transition">All Menu</button>
+                <button onclick="filterMenu('egg_bun')" data-cat="egg_bun" class="cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-yellow-400 transition">🍔 Egg Bun</button>
+                <button onclick="filterMenu('chai')" data-cat="chai" class="cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-yellow-400 transition">☕ Chai</button>
+                <button onclick="filterMenu('coffee')" data-cat="coffee" class="cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-yellow-400 transition">🥤 Coffee</button>
+                <button onclick="filterMenu('momos')" data-cat="momos" class="cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-yellow-400 transition">🥟 Momos</button>
+                <button onclick="filterMenu('combos')" data-cat="combos" class="cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-yellow-400 transition">⭐ Combos</button>
+                <button onclick="filterMenu('coffee_combo')" data-cat="coffee_combo" class="cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-yellow-400 transition">🧋 Coffee Combo</button>
+                <button onclick="filterMenu('egg_bun_chai_combo')" data-cat="egg_bun_chai_combo" class="cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-yellow-400 transition">🔥 Egg Bun + Chai Combo</button>
+            </div>
+
+            <!-- Menu Grid -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <!-- Footer Motto -->
+            <div class="text-center pt-4 text-xs font-bold text-yellow-400/80 tracking-wide">
+                ♡ Good Food &nbsp;|&nbsp; Great Vibes &nbsp;|&nbsp; Always Here for You ♡
+            </div>
+        </section>
+
+        <!-- VIEW 2: MY STAMPS & COUPONS -->
+        <section id="view-loyalty" class="view-section hidden space-y-6 animate-slide-up">
+            <div class="bg-zinc-900 rounded-2xl p-5 sm:p-6 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl sm:text-2xl font-black text-yellow-400">My Stamps & Coupons</h2>
+                    <p class="text-xs sm:text-sm text-zinc-400 mt-1">Har category ke 6 stamps hone par <strong class="text-white">USI category ka 1 meal FREE</strong> milega!</p>
+                </div>
+                <div class="bg-zinc-950 border border-zinc-800 px-4 py-2.5 rounded-xl text-sm">
+                    <span class="text-zinc-500 text-[11px] block">Linked WhatsApp</span>
+                    <span id="loyalty-phone-display" class="font-bold text-white">Not logged in</span>
+                </div>
+            </div>
+
+            <!-- Login prompt -->
+            <div id="loyalty-login-prompt" class="bg-zinc-900 rounded-2xl p-8 border border-dashed border-yellow-500/40 text-center space-y-3">
+                <div class="text-4xl">📱</div>
+                <h3 class="font-display font-bold text-lg text-white">Apne Stamps dekhne ke liye Login karein</h3>
+                <p class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto">10-digit WhatsApp number dalein taaki aapke orders, 7 category stamp cards, aur ₹100 coupon hamesha safely save rahein.</p>
+                <button onclick="openAuthModal()" class="bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold px-6 py-2.5 rounded-xl text-sm shadow transition">
+                    Enter WhatsApp Number
+                </button>
+            </div>
+
+            <!-- Content -->
+            <div id="loyalty-content" class="hidden space-y-6">
+                <!-- 20-Order Coupon Card -->
+                <div class="bg-gradient-to-br from-zinc-900 to-red-950/70 border border-yellow-400/50 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-yellow-400">Superfan Milestone</span>
+                            <h3 class="font-display text-xl sm:text-2xl font-black text-white mt-0.5">₹100 OFF Discount Coupon</h3>
+                            <p class="text-zinc-300 text-xs sm:text-sm mt-1">Har 20 completed orders par automatically unlock hoga!</p>
+                        </div>
+                        <div class="text-left sm:text-right">
+                            <div class="text-3xl font-display font-black text-yellow-400">
+                                <span id="loyalty-total-orders">0</span><span class="text-zinc-500 text-lg">/20</span>
+                            </div>
+                            <span id="loyalty-coupon-status" class="inline-block mt-1 text-xs font-bold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300">Keep ordering!</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 h-3 bg-zinc-800 rounded-full overflow-hidden">
+                        <div id="loyalty-20-bar" class="h-full bg-gradient-to-r from-yellow-400 via-amber-500 to-red-500 rounded-full transition-all duration-700" style="width: 0%"></div>
+                    </div>
+                    <div id="loyalty-coupons-available" class="mt-3 text-xs text-yellow-300 font-bold hidden">
+                        🎉 Aapke paas <span id="available-coupon-count">0</span> × ₹100 OFF Coupon available hai! Cart me apply karein.
+                    </div>
+                </div>
+
+                <!-- 7 Stamp Cards Grid -->
+                <div>
+                    <h3 class="font-display font-extrabold text-lg text-white mb-3">All 7 Category Stamp Cards (6/6 = 1 FREE Meal)</h3>
+                    <div id="stamp-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: MY ORDERS -->
+        <section id="view-orders" class="view-section hidden space-y-5 animate-slide-up">
+            <div>
+                <h2 class="font-display text-xl sm:text-2xl font-black text-yellow-400">My Orders</h2>
+                <p class="text-xs sm:text-sm text-zinc-400">Live status update hota rahega jab admin order update karega.</p>
+            </div>
+            <div id="customer-orders-list" class="space-y-3"></div>
+        </section>
+
+        <!-- VIEW 4: ADMIN DASHBOARD -->
+        <section id="view-admin" class="view-section hidden space-y-6 animate-slide-up">
+            <div class="bg-zinc-900 border border-red-500/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Order Control (PIN: 1634)
+                    </span>
+                    <h2 class="font-display text-xl sm:text-2xl font-black text-white mt-1">Panda Admin Dashboard</h2>
+                    <p class="text-xs text-zinc-400">Order Done karte hi stamps & 20-order coupon automatically credit honge.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="switchAdminTab('orders')" id="admin-tab-orders" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-yellow-400 text-black transition">
+                        Live Orders (<span id="admin-pending-count">0</span>)
+                    </button>
+                    <button onclick="switchAdminTab('customers')" id="admin-tab-customers" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">
+                        Customers (<span id="admin-customer-count">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
+                    <p class="text-xs text-zinc-400 font-medium">Pending</p>
+                    <p id="stat-pending" class="font-display text-2xl font-black text-yellow-400 mt-1">0</p>
+                </div>
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
+                    <p class="text-xs text-zinc-400 font-medium">Preparing</p>
+                    <p id="stat-preparing" class="font-display text-2xl font-black text-blue-400 mt-1">0</p>
+                </div>
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
+                    <p class="text-xs text-zinc-400 font-medium">Done</p>
+                    <p id="stat-done" class="font-display text-2xl font-black text-emerald-400 mt-1">0</p>
+                </div>
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
+                    <p class="text-xs text-zinc-400 font-medium">Total Sales (₹)</p>
+                    <p id="stat-sales" class="font-display text-2xl font-black text-white mt-1">₹0</p>
+                </div>
+            </div>
+
+            <!-- Admin Orders Panel -->
+            <div id="admin-panel-orders" class="space-y-3">
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="filterAdminOrders('All')" class="admin-filter-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-yellow-400 text-black">All</button>
+                    <button onclick="filterAdminOrders('Pending')" class="admin-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300">Pending</button>
+                    <button onclick="filterAdminOrders('Preparing')" class="admin-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300">Preparing</button>
+                    <button onclick="filterAdminOrders('Done')" class="admin-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300">Done</button>
+                    <button onclick="filterAdminOrders('Cancelled')" class="admin-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300">Cancelled</button>
+                </div>
+                <div id="admin-orders-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Admin Customers Panel -->
+            <div id="admin-panel-customers" class="hidden space-y-3">
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800">
+                    <input type="text" id="admin-customer-search" oninput="renderAdminCustomers()" placeholder="Search customer by name or 10-digit WhatsApp number..." class="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                </div>
+                <div id="admin-customers-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FLOATING CART BAR ==================== -->
+    <div id="floating-cart-bar" class="hidden fixed bottom-20 md:bottom-6 left-4 right-4 max-w-md mx-auto z-30">
+        <button onclick="openCartDrawer()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-black px-5 py-3.5 rounded-2xl shadow-2xl shadow-yellow-500/20 flex items-center justify-between transition animate-pop-in">
+            <div class="flex items-center gap-2.5">
+                <span class="bg-black/15 px-2.5 py-1 rounded-lg text-xs font-black"><span class="cart-count-badge">0</span> items</span>
+                <span class="font-display font-black text-base" id="floating-cart-total">₹0</span>
+            </div>
+            <span class="font-extrabold text-sm flex items-center gap-1">View Cart <i class="ph-bold ph-arrow-right"></i></span>
+        </button>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-zinc-950 border-t border-zinc-800 px-2 py-1.5 flex items-center justify-around shadow-2xl">
+        <button onclick="switchView('menu')" data-tab="menu" class="mob-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 text-yellow-400 font-bold">
+            <i class="ph-fill ph-fork-knife text-xl"></i>
+            <span class="text-[10px]">Menu</span>
+        </button>
+        <button onclick="switchView('loyalty')" data-tab="loyalty" class="mob-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 text-zinc-400 font-medium">
+            <i class="ph ph-seal-check text-xl"></i>
+            <span class="text-[10px]">Stamps</span>
+        </button>
+        <button onclick="switchView('orders')" data-tab="orders" class="mob-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 text-zinc-400 font-medium">
+            <i class="ph ph-receipt text-xl"></i>
+            <span class="text-[10px]">Orders</span>
+        </button>
+        <button onclick="openCartDrawer()" class="flex flex-col items-center gap-0.5 px-3 py-1 text-zinc-400 font-medium relative">
+            <i class="ph ph-shopping-bag text-xl"></i>
+            <span class="cart-count-badge absolute top-0 right-1.5 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            <span class="text-[10px]">Cart</span>
+        </button>
+    </nav>
+
+    <!-- ==================== CART DRAWER ==================== -->
+    <div id="cart-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
+        <div class="w-full max-w-md bg-zinc-950 border-l border-zinc-800 h-full flex flex-col shadow-2xl animate-slide-up">
+            <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-900">
+                <div>
+                    <h3 class="font-display font-black text-lg text-yellow-400">Aapka Order Cart</h3>
+                    <p class="text-xs text-zinc-400" id="cart-customer-hint">Review items & apply rewards</p>
+                </div>
+                <button onclick="closeCartDrawer()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-white">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+            <div class="p-5 border-t border-zinc-800 bg-zinc-900 space-y-3">
+                <div id="cart-free-meal-box" class="hidden space-y-2"></div>
+
+                <div id="cart-coupon-box" class="hidden bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-emerald-400">🎉 ₹100 OFF Coupon Unlocked!</p>
+                        <p class="text-[11px] text-zinc-400">20-order superfan reward</p>
+                    </div>
+                    <label class="inline-flex items-center cursor-pointer gap-2">
+                        <input type="checkbox" id="apply-coupon-checkbox" onchange="renderCart()" class="w-4 h-4 accent-emerald-500 rounded">
+                        <span class="text-xs font-bold text-emerald-400">Apply</span>
+                    </label>
+                </div>
+
+                <div class="space-y-1.5 text-sm">
+                    <div class="flex justify-between text-zinc-400">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal" class="font-semibold text-white">₹0</span>
+                    </div>
+                    <div id="cart-discount-row" class="hidden flex justify-between text-emerald-400 font-bold">
+                        <span>Rewards / Coupon Discount</span>
+                        <span id="cart-discount">-₹0</span>
+                    </div>
+                    <div class="flex justify-between text-base font-display font-black text-yellow-400 pt-2 border-t border-zinc-800">
+                        <span>Total Payable</span>
+                        <span id="cart-grand-total">₹0</span>
+                    </div>
+                </div>
+
+                <input type="text" id="cart-order-note" placeholder="Any note? (e.g., Extra spicy chutney)" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-zinc-950 text-xs text-white focus:outline-none focus:ring-2 focus:ring-yellow-400">
+
+                <button id="place-order-btn" onclick="placeOrder()" class="w-full bg-yellow-400 hover:bg-yellow-300 disabled:bg-zinc-700 disabled:text-zinc-400 text-black font-display font-black py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-check-circle text-lg"></i> Place Order Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOMER AUTH MODAL ==================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-in">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-yellow-400/20 text-2xl flex items-center justify-center">🐼</div>
+                <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-white">
+                    <i class="ph-bold ph-x text-sm"></i>
+                </button>
+            </div>
+            <h3 class="font-display text-xl font-black text-white">Apni Details Dalein</h3>
+            <p class="text-xs text-zinc-400 mt-1 mb-5">Aapke WhatsApp number par cute order updates aur FREE meal reminders milenge!</p>
+            <form onsubmit="handleCustomerAuth(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-1">Aapka Naam (Full Name)</label>
+                    <input type="text" id="auth-name" required placeholder="e.g., Rahul Sharma" class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-1">10-Digit WhatsApp Mobile Number</label>
+                    <div class="flex">
+                        <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-zinc-700 bg-zinc-800 text-sm font-bold text-yellow-400">+91</span>
+                        <input type="tel" id="auth-phone" required pattern="[6-9][0-9]{9}" maxlength="10" oninput="validateAuthFormLive()" placeholder="9876543210" class="w-full px-4 py-3 rounded-r-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 font-bold tracking-wide">
+                    </div>
+                    <p id="auth-phone-error" class="hidden text-[11px] font-semibold text-red-400 mt-1.5"></p>
+                </div>
+                <label class="flex items-start gap-2.5 bg-zinc-950 border border-zinc-800 hover:border-green-500/40 rounded-xl p-3 cursor-pointer transition">
+                    <input type="checkbox" id="auth-wa-confirm" onchange="validateAuthFormLive()" class="mt-0.5 w-4 h-4 accent-green-500 rounded shrink-0">
+                    <span class="text-[11px] text-zinc-300 leading-snug">
+                        Haan, yeh mera <strong class="text-green-400">active WhatsApp number</strong> hai (order updates &amp; visit reminders ke liye)
+                    </span>
+                </label>
+                <p id="auth-wa-error" class="hidden text-[11px] font-semibold text-red-400 -mt-2"></p>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-yellow-400 hover:bg-yellow-300 disabled:bg-zinc-700 disabled:text-zinc-400 text-black font-display font-black py-3.5 rounded-xl shadow-lg transition">
+                    Save & Continue
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN PIN MODAL ==================== -->
+    <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl max-w-xs w-full p-6 shadow-2xl animate-pop-in text-center">
+            <div class="w-12 h-12 rounded-2xl bg-red-500/20 text-red-400 text-2xl flex items-center justify-center mx-auto mb-3">
+                <i class="ph-bold ph-lock-key"></i>
+            </div>
+            <h3 class="font-display text-lg font-black text-white">Admin Access</h3>
+            <p class="text-xs text-zinc-400 mt-1 mb-4">Enter Owner 4-digit PIN</p>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+                <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" class="w-full text-center tracking-[0.5em] text-xl font-bold px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeAdminPinModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-xs">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-yellow-400 text-black font-extrabold text-xs">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // -----------------------------------------------------------
+        // 1. EXACT 7 CATEGORIES & EXACT MENU ITEMS / PRICES
+        // -----------------------------------------------------------
+        const ADMIN_PIN = '1634';
+
+        const STAMP_CATEGORIES = {
+            egg_bun:            { label: 'Egg Bun',              emoji: '🍔', color: 'from-yellow-400 to-amber-500',  freeLabel: 'FREE Egg Bun',              defaultFreeValue: 50 },
+            chai:               { label: 'Chai',                 emoji: '☕', color: 'from-amber-500 to-orange-500',  freeLabel: 'FREE Chai',                 defaultFreeValue: 19 },
+            coffee:             { label: 'Coffee',               emoji: '🥤', color: 'from-orange-400 to-amber-600',  freeLabel: 'FREE Coffee',               defaultFreeValue: 49 },
+            momos:              { label: 'Momos',                emoji: '🥟', color: 'from-red-500 to-orange-500',    freeLabel: 'FREE Momos Plate',          defaultFreeValue: 70 },
+            combos:             { label: 'Combos',               emoji: '⭐', color: 'from-yellow-400 to-red-500',    freeLabel: 'FREE Momo Combo',           defaultFreeValue: 90 },
+            coffee_combo:       { label: 'Coffee Combo',         emoji: '🧋', color: 'from-amber-400 to-yellow-600',  freeLabel: 'FREE Coffee Combo',         defaultFreeValue: 89 },
+            egg_bun_chai_combo: { label: 'Egg Bun + Chai Combo', emoji: '🔥', color: 'from-red-500 to-yellow-400',    freeLabel: 'FREE Egg Bun + Chai Combo', defaultFreeValue: 65 }
+        };
+
+        const MENU_ITEMS = [
+            // Egg Bun
+            { id: 'eb1', name: 'Single Egg', price: 50, cat: 'egg_bun', emoji: '🍔' },
+            { id: 'eb2', name: 'Double Egg', price: 60, cat: 'egg_bun', emoji: '🍔' },
+
+            // Chai
+            { id: 'ch1', name: 'Normal Chai',  price: 19, cat: 'chai', emoji: '☕' },
+            { id: 'ch2', name: 'Strong Chai',  price: 29, cat: 'chai', emoji: '☕' },
+            { id: 'ch3', name: 'Special Chai', price: 49, cat: 'chai', emoji: '☕' },
+
+            // Coffee
+            { id: 'cf1', name: 'Hot Coffee',  price: 49, cat: 'coffee', emoji: '☕' },
+            { id: 'cf2', name: 'Cold Coffee', price: 79, cat: 'coffee', emoji: '🥤' },
+            { id: 'cf3', name: 'Cappuccino',  price: 99, cat: 'coffee', emoji: '🧋' },
+
+            // Momos
+            { id: 'm1', name: 'Steam Veg Momos (Full Plate)',    price: 70,  cat: 'momos', emoji: '🥟' },
+            { id: 'm2', name: 'Steam Veg Momos (Half Plate)',    price: 40,  cat: 'momos', emoji: '🥟' },
+            { id: 'm3', name: 'Steam Paneer Momos (Full Plate)', price: 100, cat: 'momos', emoji: '🥟' },
+            { id: 'm4', name: 'Steam Paneer Momos (Half Plate)', price: 60,  cat: 'momos', emoji: '🥟' },
+            { id: 'm5', name: 'Fry Veg Momos (Full Plate)',      price: 80,  cat: 'momos', emoji: '🥟' },
+            { id: 'm6', name: 'Fry Veg Momos (Half Plate)',      price: 60,  cat: 'momos', emoji: '🥟' },
+            { id: 'm7', name: 'Fry Paneer Momos (Full Plate)',   price: 110, cat: 'momos', emoji: '🥟' },
+            { id: 'm8', name: 'Fry Paneer Momos (Half Plate)',   price: 80,  cat: 'momos', emoji: '🥟' },
+
+            // Combos
+            { id: 'cb1', name: 'Momo Combo (Veg and Paneer Momos Mix - Full Plate)', price: 90,  cat: 'combos', emoji: '⭐' },
+            { id: 'cb2', name: 'Fry Combo (Mix Paneer Veg - Full Plate)',            price: 100, cat: 'combos', emoji: '⭐' },
+
+            // Coffee Combo
+            { id: 'cc1', name: '2 Cold Coffee',               price: 149, cat: 'coffee_combo', emoji: '🧋' },
+            { id: 'cc2', name: '2 Hot Coffee',                price: 89,  cat: 'coffee_combo', emoji: '🧋' },
+            { id: 'cc3', name: '2 Cappuccino',                price: 180, cat: 'coffee_combo', emoji: '🧋' },
+            { id: 'cc4', name: '1 Cold + 1 Hot Coffee',       price: 119, cat: 'coffee_combo', emoji: '🧋' },
+            { id: 'cc5', name: '1 Cappuccino + 1 Hot Coffee', price: 139, cat: 'coffee_combo', emoji: '🧋' },
+
+            // Egg Bun + Chai Combo
+            { id: 'ec1', name: 'Single Egg Bun + Normal Chai',  price: 65,  cat: 'egg_bun_chai_combo', emoji: '🔥' },
+            { id: 'ec2', name: 'Double Egg Bun + Normal Chai',  price: 75,  cat: 'egg_bun_chai_combo', emoji: '🔥' },
+            { id: 'ec3', name: 'Single Egg Bun + Strong Chai',  price: 75,  cat: 'egg_bun_chai_combo', emoji: '🔥' },
+            { id: 'ec4', name: 'Double Egg Bun + Strong Chai',  price: 85,  cat: 'egg_bun_chai_combo', emoji: '🔥' },
+            { id: 'ec5', name: 'Single Egg Bun + Special Chai', price: 95,  cat: 'egg_bun_chai_combo', emoji: '🔥' },
+            { id: 'ec6', name: 'Double Egg Bun + Special Chai', price: 105, cat: 'egg_bun_chai_combo', emoji: '🔥' }
+        ];
+
+        const emptyStampsObj = () => ({
+            egg_bun: 0, chai: 0, coffee: 0, momos: 0, combos: 0, coffee_combo: 0, egg_bun_chai_combo: 0
+        });
+
+        // -----------------------------------------------------------
+        // 2. STATE & FIREBASE
+        // -----------------------------------------------------------
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'panda-dumplings-app';
+        let db = null, auth = null, currentUser = null, firebaseReady = false;
+
+        let activeCustomer = null;
+        let cart = {};
+        let selectedFreeCategories = [];
+        let allOrders = [];
+        let allCustomers = [];
+        let activeMenuFilter = 'all';
+        let activeAdminFilter = 'All';
+        let isAdminAuthenticated = false;
+        let currentView = 'menu';
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                firebaseReady = true;
+                startRealtimeListeners();
+            } catch (err) {
+                console.error('Firebase init error:', err);
+            }
+        }
+
+        function startRealtimeListeners() {
+            if (!firebaseReady || !currentUser) return;
+
+            const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'pd_orders');
+            onSnapshot(ordersCol, (snap) => {
+                allOrders = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderCustomerOrders();
+                if (isAdminAuthenticated) renderAdminOrders();
+                updateAdminStats();
+            }, (err) => console.error('Orders snapshot error:', err));
+
+            const custCol = collection(db, 'artifacts', appId, 'public', 'data', 'pd_customers');
+            onSnapshot(custCol, (snap) => {
+                allCustomers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (activeCustomer) {
+                    const updated = allCustomers.find(c => c.phone === activeCustomer.phone);
+                    if (updated) {
+                        activeCustomer = updated;
+                        syncCustomerUI();
+                    }
+                }
+                if (isAdminAuthenticated) renderAdminCustomers();
+                document.getElementById('admin-customer-count').textContent = allCustomers.length;
+            }, (err) => console.error('Customers snapshot error:', err));
+        }
+
+        // -----------------------------------------------------------
+        // 3. UI HELPERS
+        // -----------------------------------------------------------
+        window.showToast = function(message, color = 'emerald') {
+            const container = document.getElementById('toast-container');
+            const bgMap = {
+                emerald: 'bg-emerald-500 text-black',
+                yellow: 'bg-yellow-400 text-black',
+                red: 'bg-red-500 text-white',
+                dark: 'bg-zinc-800 text-white border border-zinc-700'
+            };
+            const el = document.createElement('div');
+            el.className = `${bgMap[color] || bgMap.dark} px-4 py-3 rounded-xl shadow-2xl text-xs font-extrabold animate-pop-in pointer-events-auto`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        };
+
+        window.switchView = function(viewName) {
+            currentView = viewName;
+            document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`)?.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const act = btn.dataset.tab === viewName;
+                btn.classList.toggle('border-yellow-400', act);
+                btn.classList.toggle('text-yellow-400', act);
+                btn.classList.toggle('border-transparent', !act);
+                btn.classList.toggle('text-zinc-400', !act);
+            });
+
+            document.querySelectorAll('.mob-nav-tab').forEach(btn => {
+                const act = btn.dataset.tab === viewName;
+                btn.classList.toggle('text-yellow-400', act);
+                btn.classList.toggle('font-bold', act);
+                btn.classList.toggle('text-zinc-400', !act);
+            });
+
+            const isAdm = viewName === 'admin';
+            document.getElementById('customer-desktop-nav').classList.toggle('hidden', isAdm);
+            document.getElementById('mobile-bottom-nav').classList.toggle('hidden', isAdm);
+            if (isAdm) document.getElementById('floating-cart-bar').classList.add('hidden');
+            else updateCartBadges();
+
+            if (viewName === 'loyalty') renderLoyaltyView();
+            if (viewName === 'orders') renderCustomerOrders();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.toggleAdminView = function() {
+            if (currentView === 'admin') { switchView('menu'); return; }
+            if (isAdminAuthenticated) {
+                switchView('admin');
+                renderAdminOrders();
+                renderAdminCustomers();
+            } else {
+                document.getElementById('admin-pin-modal').classList.remove('hidden');
+                document.getElementById('admin-pin-input').value = '';
+                document.getElementById('admin-pin-input').focus();
+            }
+        };
+
+        window.closeAdminPinModal = () => document.getElementById('admin-pin-modal').classList.add('hidden');
+
+        window.verifyAdminPin = function(e) {
+            e.preventDefault();
+            const entered = document.getElementById('admin-pin-input').value.trim();
+            if (entered === ADMIN_PIN) {
+                isAdminAuthenticated = true;
+                closeAdminPinModal();
+                showToast('Panda Admin Unlocked! 🐼', 'emerald');
+                switchView('admin');
+                renderAdminOrders();
+                renderAdminCustomers();
+            } else {
+                showToast('Galat PIN! Please try again.', 'red');
+            }
+        };
+
+        // -----------------------------------------------------------
+        // 4. CUSTOMER AUTH
+        // -----------------------------------------------------------
+        function checkIndianWhatsAppNumber(raw) {
+            const phone = (raw || '').trim().replace(/\D/g, '');
+            if (phone.length === 0) return { valid: false, message: '10-digit WhatsApp number dalein.' };
+            if (phone.length !== 10) return { valid: false, message: 'Number exact 10 digits ka hona chahiye.' };
+            if (!/^[6-9]/.test(phone)) return { valid: false, message: 'Valid Indian mobile number 6, 7, 8 ya 9 se start hona chahiye.' };
+            // Reject all-same digits (e.g., 9999999999, 0000000000)
+            if (/^(\d)\1{9}$/.test(phone)) return { valid: false, message: 'Fake number lag raha hai! Kripya apna asli WhatsApp number dalein.' };
+            // Reject obvious sequential patterns
+            const fakePatterns = ['1234567890', '0123456789', '9876543210', '0987654321', '1234512345', '9876598765'];
+            if (fakePatterns.includes(phone)) return { valid: false, message: 'Yeh dummy/sequential number valid nahi hai. Apna asli WhatsApp number dalein.' };
+            return { valid: true, phone, message: '' };
+        }
+
+        window.validateAuthFormLive = function() {
+            const phoneInput = document.getElementById('auth-phone');
+            const phoneErr = document.getElementById('auth-phone-error');
+            const waCheck = document.getElementById('auth-wa-confirm');
+            const waErr = document.getElementById('auth-wa-error');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            const cleaned = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+            if (phoneInput.value !== cleaned) phoneInput.value = cleaned;
+
+            const result = checkIndianWhatsAppNumber(cleaned);
+            if (cleaned.length > 0 && !result.valid) {
+                phoneErr.textContent = result.message;
+                phoneErr.classList.remove('hidden');
+            } else {
+                phoneErr.textContent = '';
+                phoneErr.classList.add('hidden');
+            }
+
+            if (waCheck.checked) {
+                waErr.textContent = '';
+                waErr.classList.add('hidden');
+            }
+
+            submitBtn.disabled = !(result.valid && waCheck.checked);
+            return result.valid && waCheck.checked;
+        };
+
+        window.openAuthModal = function() {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            if (activeCustomer) {
+                document.getElementById('auth-name').value = activeCustomer.name || '';
+                document.getElementById('auth-phone').value = activeCustomer.phone || '';
+                document.getElementById('auth-wa-confirm').checked = Boolean(activeCustomer.waConfirmed);
+            } else {
+                document.getElementById('auth-wa-confirm').checked = false;
+            }
+            document.getElementById('auth-phone-error').classList.add('hidden');
+            document.getElementById('auth-wa-error').classList.add('hidden');
+            validateAuthFormLive();
+        };
+        window.closeAuthModal = () => document.getElementById('auth-modal').classList.add('hidden');
+
+        window.handleCustomerAuth = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('auth-name').value.trim();
+            const phoneCheck = checkIndianWhatsAppNumber(document.getElementById('auth-phone').value);
+            const waConfirmed = document.getElementById('auth-wa-confirm').checked;
+
+            if (!phoneCheck.valid) {
+                const phoneErr = document.getElementById('auth-phone-error');
+                phoneErr.textContent = phoneCheck.message;
+                phoneErr.classList.remove('hidden');
+                showToast(phoneCheck.message, 'red');
+                return;
+            }
+            if (!waConfirmed) {
+                const waErr = document.getElementById('auth-wa-error');
+                waErr.textContent = 'Aage badhne ke liye confirm karein ki yeh aapka active WhatsApp number hai.';
+                waErr.classList.remove('hidden');
+                showToast('Please WhatsApp confirmation checkbox tick karein!', 'red');
+                return;
+            }
+
+            const phone = phoneCheck.phone;
+
+            if (firebaseReady && currentUser) {
+                try {
+                    const custRef = doc(db, 'artifacts', appId, 'public', 'data', 'pd_customers', phone);
+                    const snap = await getDoc(custRef);
+                    if (snap.exists()) {
+                        activeCustomer = { ...snap.data(), name, waConfirmed: true };
+                        await updateDoc(custRef, { name, waConfirmed: true });
+                    } else {
+                        activeCustomer = {
+                            phone, name,
+                            waConfirmed: true,
+                            totalDoneOrders: 0,
+                            couponsAvailable: 0,
+                            stamps: emptyStampsObj(),
+                            createdAt: Date.now()
+                        };
+                        await setDoc(custRef, activeCustomer);
+                    }
+                } catch (err) {
+                    console.error('Auth error:', err);
+                    showToast('Could not save profile.', 'red');
+                    return;
+                }
+            } else {
+                let existing = allCustomers.find(c => c.phone === phone);
+                if (!existing) {
+                    existing = { phone, name, waConfirmed: true, totalDoneOrders: 0, couponsAvailable: 0, stamps: emptyStampsObj(), createdAt: Date.now() };
+                    allCustomers.push(existing);
+                } else {
+                    existing.name = name;
+                    existing.waConfirmed = true;
+                }
+                activeCustomer = existing;
+            }
+
+            closeAuthModal();
+            syncCustomerUI();
+            showToast(`Hey ${name}! Aapka account linked hai! 🐼💕`, 'yellow');
+        };
+
+        function syncCustomerUI() {
+            if (!activeCustomer) return;
+            document.getElementById('header-user-label').textContent = activeCustomer.name.split(' ')[0];
+            document.getElementById('hero-login-btn').textContent = `Logged in: +91 ${activeCustomer.phone}`;
+            document.getElementById('menu-progress-strip').classList.remove('hidden');
+            document.getElementById('strip-name').textContent = activeCustomer.name;
+            const doneCount = activeCustomer.totalDoneOrders || 0;
+            const progressMod = doneCount % 20;
+            const displayCount = (doneCount >= 20 && (activeCustomer.couponsAvailable || 0) > 0) ? 20 : progressMod;
+            document.getElementById('strip-order-count').textContent = displayCount;
+            document.getElementById('strip-progress-bar').style.width = `${Math.min(100, (displayCount / 20) * 100)}%`;
+
+            renderLoyaltyView();
+            renderCustomerOrders();
+            renderCart();
+        }
+
+        // -----------------------------------------------------------
+        // 5. MENU & CART
+        // -----------------------------------------------------------
+        window.filterMenu = function(cat) {
+            activeMenuFilter = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                const act = btn.dataset.cat === cat;
+                btn.className = act
+                    ? 'cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-yellow-400 text-black shadow transition'
+                    : 'cat-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300 hover:border-yellow-400 transition';
+            });
+            renderMenu();
+        };
+
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            const items = activeMenuFilter === 'all' ? MENU_ITEMS : MENU_ITEMS.filter(i => i.cat === activeMenuFilter);
+            grid.innerHTML = items.map(item => {
+                const qty = cart[item.id] || 0;
+                const catInfo = STAMP_CATEGORIES[item.cat];
+                return `
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800 hover:border-yellow-400/50 transition flex flex-col justify-between gap-3 shadow-lg">
+                    <div class="flex items-start gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-2xl shrink-0">
+                            ${item.emoji}
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400">${catInfo.label}</span>
+                            <h3 class="font-display font-bold text-sm sm:text-base text-white leading-snug mt-0.5">${item.name}</h3>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2.5 border-t border-zinc-800">
+                        <span class="font-display font-black text-lg text-yellow-400">₹${item.price}</span>
+                        ${qty === 0 ? `
+                            <button onclick="updateCartQty('${item.id}', 1)" class="bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-xs px-4 py-2 rounded-xl transition flex items-center gap-1">
+                                <i class="ph-bold ph-plus"></i> Add
+                            </button>
+                        ` : `
+                            <div class="flex items-center gap-2 bg-zinc-950 border border-yellow-400/50 rounded-xl px-1.5 py-1">
+                                <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs">-</button>
+                                <span class="text-xs font-black text-yellow-400 w-4 text-center">${qty}</span>
+                                <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-yellow-400 text-black font-bold text-xs">+</button>
+                            </div>
+                        `}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.updateCartQty = function(itemId, delta) {
+            const next = (cart[itemId] || 0) + delta;
+            if (next <= 0) delete cart[itemId];
+            else cart[itemId] = next;
+            renderMenu();
+            updateCartBadges();
+            renderCart();
+        };
+
+        function updateCartBadges() {
+            const totalItems = Object.values(cart).reduce((a, b) => a + b, 0);
+            const subtotal = Object.entries(cart).reduce((sum, [id, q]) => {
+                const it = MENU_ITEMS.find(x => x.id === id);
+                return sum + (it ? it.price * q : 0);
+            }, 0);
+            document.querySelectorAll('.cart-count-badge').forEach(el => el.textContent = totalItems);
+            document.getElementById('floating-cart-total').textContent = `₹${subtotal}`;
+            const bar = document.getElementById('floating-cart-bar');
+            if (totalItems > 0 && currentView !== 'admin') bar.classList.remove('hidden');
+            else bar.classList.add('hidden');
+        }
+
+        window.openCartDrawer = () => { document.getElementById('cart-drawer').classList.remove('hidden'); renderCart(); };
+        window.closeCartDrawer = () => document.getElementById('cart-drawer').classList.add('hidden');
+
+        window.toggleFreeCategoryRedeem = function(cat) {
+            selectedFreeCategories = selectedFreeCategories.includes(cat)
+                ? selectedFreeCategories.filter(c => c !== cat)
+                : [...selectedFreeCategories, cat];
+            renderCart();
+        };
+
+        window.renderCart = function() {
+            const container = document.getElementById('cart-items-container');
+            const entries = Object.entries(cart);
+
+            if (entries.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-zinc-500"><div class="text-5xl mb-2">🛒</div><p class="font-bold text-sm text-zinc-300">Aapka cart khaali hai</p><p class="text-xs mt-1">Menu se items add karein!</p></div>`;
+                document.getElementById('cart-subtotal').textContent = '₹0';
+                document.getElementById('cart-grand-total').textContent = '₹0';
+                document.getElementById('cart-discount-row').classList.add('hidden');
+                document.getElementById('cart-coupon-box').classList.add('hidden');
+                document.getElementById('cart-free-meal-box').classList.add('hidden');
+                document.getElementById('place-order-btn').disabled = true;
+                return;
+            }
+
+            document.getElementById('place-order-btn').disabled = false;
+            let subtotal = 0;
+
+            container.innerHTML = entries.map(([id, qty]) => {
+                const item = MENU_ITEMS.find(i => i.id === id);
+                const lineTotal = item.price * qty;
+                subtotal += lineTotal;
+                return `
+                <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+                    <div>
+                        <p class="font-bold text-sm text-white">${item.emoji} ${item.name}</p>
+                        <p class="text-xs text-zinc-400">₹${item.price} × ${qty} = <strong class="text-yellow-400">₹${lineTotal}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-zinc-950 border border-zinc-700 rounded-lg px-1.5 py-1">
+                        <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded bg-zinc-800 text-white font-bold text-xs">-</button>
+                        <span class="text-xs font-extrabold w-4 text-center">${qty}</span>
+                        <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded bg-yellow-400 text-black font-bold text-xs">+</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            let freeDiscount = 0;
+            const freeBox = document.getElementById('cart-free-meal-box');
+            const unlockedCats = activeCustomer
+                ? Object.keys(STAMP_CATEGORIES).filter(cat => (activeCustomer.stamps?.[cat] || 0) >= 6)
+                : [];
+
+            if (unlockedCats.length > 0) {
+                freeBox.classList.remove('hidden');
+                freeBox.innerHTML = `<p class="text-[11px] font-bold text-yellow-400 uppercase tracking-wider">🎁 Unlocked FREE Meals (6/6 Stamps)</p>` +
+                    unlockedCats.map(cat => {
+                        const info = STAMP_CATEGORIES[cat];
+                        const isChecked = selectedFreeCategories.includes(cat);
+                        if (isChecked) freeDiscount += info.defaultFreeValue;
+                        return `
+                        <label class="flex items-center justify-between bg-yellow-400/10 border border-yellow-400/40 rounded-xl px-3 py-2 cursor-pointer">
+                            <span class="text-xs font-bold text-white">${info.emoji} Redeem ${info.freeLabel} (-₹${info.defaultFreeValue})</span>
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleFreeCategoryRedeem('${cat}')" class="w-4 h-4 accent-yellow-400">
+                        </label>`;
+                    }).join('');
+            } else {
+                freeBox.classList.add('hidden');
+                selectedFreeCategories = [];
+            }
+
+            const hasCoupon = activeCustomer && (activeCustomer.couponsAvailable || 0) > 0;
+            document.getElementById('cart-coupon-box').classList.toggle('hidden', !hasCoupon);
+            const applyCoupon = hasCoupon && document.getElementById('apply-coupon-checkbox').checked;
+            const couponDiscount = applyCoupon ? 100 : 0;
+
+            const totalDiscount = freeDiscount + couponDiscount;
+            const grandTotal = Math.max(0, subtotal - totalDiscount);
+
+            document.getElementById('cart-subtotal').textContent = `₹${subtotal}`;
+            document.getElementById('cart-grand-total').textContent = `₹${grandTotal}`;
+            document.getElementById('cart-discount-row').classList.toggle('hidden', totalDiscount === 0);
+            document.getElementById('cart-discount').textContent = `-₹${totalDiscount}`;
+            document.getElementById('cart-customer-hint').textContent = activeCustomer
+                ? `${activeCustomer.name} (+91 ${activeCustomer.phone})`
+                : 'Login required before placing order';
+        };
+
+        window.placeOrder = async function() {
+            if (!activeCustomer) {
+                closeCartDrawer();
+                openAuthModal();
+                showToast('Order se pehle WhatsApp number dalein!', 'yellow');
+                return;
+            }
+            const entries = Object.entries(cart);
+            if (entries.length === 0) return;
+
+            const items = entries.map(([id, qty]) => {
+                const it = MENU_ITEMS.find(x => x.id === id);
+                return { id: it.id, name: it.name, price: it.price, qty, cat: it.cat };
+            });
+
+            const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+            const freeCats = [...selectedFreeCategories];
+            const freeDiscount = freeCats.reduce((s, c) => s + (STAMP_CATEGORIES[c]?.defaultFreeValue || 0), 0);
+            const usedCoupon = (activeCustomer.couponsAvailable || 0) > 0 && document.getElementById('apply-coupon-checkbox').checked;
+            const couponDiscount = usedCoupon ? 100 : 0;
+            const totalDiscount = freeDiscount + couponDiscount;
+            const grandTotal = Math.max(0, subtotal - totalDiscount);
+            const note = document.getElementById('cart-order-note').value.trim();
+
+            const orderData = {
+                customerPhone: activeCustomer.phone,
+                customerName: activeCustomer.name,
+                items,
+                categories: [...new Set(items.map(i => i.cat))],
+                subtotal,
+                freeMealsRedeemed: freeCats,
+                couponUsed: usedCoupon,
+                discount: totalDiscount,
+                total: grandTotal,
+                note,
+                status: 'Pending',
+                stampsAwarded: false,
+                createdAt: Date.now(),
+                orderCode: 'PD' + Math.floor(1000 + Math.random() * 9000)
+            };
+
+            try {
+                if (firebaseReady && currentUser) {
+                    const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'pd_orders');
+                    await addDoc(ordersCol, orderData);
+                    const custRef = doc(db, 'artifacts', appId, 'public', 'data', 'pd_customers', activeCustomer.phone);
+                    const updates = {};
+                    freeCats.forEach(cat => { updates[`stamps.${cat}`] = 0; });
+                    if (usedCoupon) updates.couponsAvailable = increment(-1);
+                    if (Object.keys(updates).length > 0) await updateDoc(custRef, updates);
+                } else {
+                    allOrders.unshift({ id: 'local_' + Date.now(), ...orderData });
+                    freeCats.forEach(cat => { activeCustomer.stamps[cat] = 0; });
+                    if (usedCoupon) activeCustomer.couponsAvailable = Math.max(0, (activeCustomer.couponsAvailable || 0) - 1);
+                }
+
+                cart = {};
+                selectedFreeCategories = [];
+                document.getElementById('cart-order-note').value = '';
+                document.getElementById('apply-coupon-checkbox').checked = false;
+                closeCartDrawer();
+                renderMenu();
+                updateCartBadges();
+                showToast(`Order #${orderData.orderCode} mil gaya! 🐼💕`, 'emerald');
+                switchView('orders');
+            } catch (err) {
+                console.error('Place order error:', err);
+                showToast('Order error. Please try again.', 'red');
+            }
+        };
+
+        // -----------------------------------------------------------
+        // 6. LOYALTY & STAMP CARDS VIEW
+        // -----------------------------------------------------------
+        function renderLoyaltyView() {
+            const prompt = document.getElementById('loyalty-login-prompt');
+            const content = document.getElementById('loyalty-content');
+            const phoneDisplay = document.getElementById('loyalty-phone-display');
+
+            if (!activeCustomer) {
+                prompt.classList.remove('hidden');
+                content.classList.add('hidden');
+                phoneDisplay.textContent = 'Not logged in';
+                return;
+            }
+
+            prompt.classList.add('hidden');
+            content.classList.remove('hidden');
+            phoneDisplay.textContent = `${activeCustomer.name} (+91 ${activeCustomer.phone})`;
+
+            const doneOrders = activeCustomer.totalDoneOrders || 0;
+            const coupons = activeCustomer.couponsAvailable || 0;
+            const progressMod = doneOrders % 20;
+            const displayCount = (doneOrders >= 20 && coupons > 0) ? 20 : progressMod;
+
+            document.getElementById('loyalty-total-orders').textContent = displayCount;
+            document.getElementById('loyalty-20-bar').style.width = `${Math.min(100, (displayCount / 20) * 100)}%`;
+
+            const statusBadge = document.getElementById('loyalty-coupon-status');
+            const availBox = document.getElementById('loyalty-coupons-available');
+            if (coupons > 0) {
+                statusBadge.textContent = '🎉 UNLOCKED!';
+                statusBadge.className = 'inline-block mt-1 text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500 text-black';
+                availBox.classList.remove('hidden');
+                document.getElementById('available-coupon-count').textContent = coupons;
+            } else {
+                statusBadge.textContent = `${20 - progressMod} orders left`;
+                statusBadge.className = 'inline-block mt-1 text-xs font-bold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300';
+                availBox.classList.add('hidden');
+            }
+
+            const grid = document.getElementById('stamp-cards-grid');
+            grid.innerHTML = Object.entries(STAMP_CATEGORIES).map(([catKey, info]) => {
+                const count = activeCustomer.stamps?.[catKey] || 0;
+                const isComplete = count >= 6;
+                const slots = Array.from({ length: 6 }, (_, i) => {
+                    const filled = i < count;
+                    return `
+                    <div class="stamp-slot aspect-square rounded-xl border-2 flex items-center justify-center text-lg sm:text-xl ${
+                        filled
+                            ? `bg-gradient-to-br ${info.color} border-transparent text-black shadow-lg scale-105`
+                            : 'bg-zinc-950 border-dashed border-zinc-700 text-zinc-600'
+                    }">${filled ? info.emoji : i + 1}</div>`;
+                }).join('');
+
+                return `
+                <div class="rounded-2xl p-5 border ${isComplete ? 'border-emerald-400 bg-emerald-500/10' : 'border-zinc-800 bg-zinc-900'} shadow-lg space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h4 class="font-display font-black text-base text-white flex items-center gap-1.5"><span>${info.emoji}</span> ${info.label}</h4>
+                            <p class="text-xs text-zinc-400 mt-0.5">6/6 par <strong class="text-yellow-400">${info.freeLabel}</strong></p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-black ${isComplete ? 'bg-emerald-500 text-black' : 'bg-zinc-800 text-yellow-400'}">${count}/6</span>
+                    </div>
+                    <div class="grid grid-cols-6 gap-2">${slots}</div>
+                    ${isComplete
+                        ? `<div class="bg-emerald-500 text-black rounded-xl px-3.5 py-2.5 text-xs font-extrabold flex items-center justify-between"><span>🎉 ${info.freeLabel} UNLOCKED!</span><button onclick="switchView('menu')" class="bg-black text-yellow-400 px-2.5 py-1 rounded-lg font-bold text-[11px]">Redeem</button></div>`
+                        : `<p class="text-[11px] text-zinc-400">${6 - count} aur ${info.label} order Done hone par FREE!</p>`
+                    }
+                </div>`;
+            }).join('');
+        }
+
+        // -----------------------------------------------------------
+        // 7. CUSTOMER ORDERS VIEW
+        // -----------------------------------------------------------
+        function renderCustomerOrders() {
+            const container = document.getElementById('customer-orders-list');
+            if (!activeCustomer) {
+                container.innerHTML = `<div class="bg-zinc-900 rounded-2xl p-8 text-center border border-zinc-800 text-sm text-zinc-400">Apne orders dekhne ke liye WhatsApp number se login karein.</div>`;
+                return;
+            }
+            const myOrders = allOrders.filter(o => o.customerPhone === activeCustomer.phone);
+            if (myOrders.length === 0) {
+                container.innerHTML = `<div class="bg-zinc-900 rounded-2xl p-8 text-center border border-zinc-800 text-sm text-zinc-400">Abhi tak koi order nahi hai. Menu se order karein!</div>`;
+                return;
+            }
+
+            const badge = {
+                Pending:   'bg-yellow-400/20 text-yellow-400 border-yellow-400/40',
+                Preparing: 'bg-blue-500/20 text-blue-400 border-blue-500/40',
+                Done:      'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
+                Cancelled: 'bg-red-500/20 text-red-400 border-red-500/40'
+            };
+
+            container.innerHTML = myOrders.map(o => `
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="font-display font-black text-sm text-yellow-400">#${o.orderCode || o.id.slice(-5)}</span>
+                            <span class="text-[11px] text-zinc-500 ml-2">${new Date(o.createdAt || Date.now()).toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}</span>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badge[o.status] || badge.Pending}">${o.status}</span>
+                    </div>
+                    <div class="text-xs text-zinc-300 space-y-0.5">
+                        ${(o.items || []).map(it => `<div>• ${it.name} × ${it.qty} (₹${it.price * it.qty})</div>`).join('')}
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-zinc-800">
+                        <span class="font-display font-black text-base text-white">Total: ₹${o.total}</span>
+                        ${o.status === 'Done' ? `<span class="text-[11px] font-bold text-emerald-400">✅ Stamps Added!</span>` : `<span class="text-[11px] text-zinc-500">Done hone par stamps add honge</span>`}
+                    </div>
+                </div>`).join('');
+        }
+
+        // -----------------------------------------------------------
+        // 8. ADMIN DASHBOARD & CUTE WHATSAPP MESSAGES
+        // -----------------------------------------------------------
+        function buildCuteOrderWhatsApp(order) {
+            const name = order.customerName;
+            const id = order.orderCode || order.id.slice(-5);
+            const itemsText = (order.items || []).map(i => `${i.name} ×${i.qty}`).join(', ');
+            const total = order.total;
+
+            if (order.status === 'Preparing') {
+                return `Hi ${name}! 👨‍🍳🔥 Panda Chef aapke ${itemsText} ko full pyaar aur tadke ke saath bana rahe hain! Jaldi hi ready ho jayega! 🐼💛`;
+            }
+            if (order.status === 'Done') {
+                return `Yayyy ${name}! 🎉🐼 Aapka order #${id} (${itemsText}) ready/done ho chuka hai! Hope aapko har bite pasand aaye! 💕 Ek baar humare page par visit karke apna updated milestone progress zaroor dekh aao—kuch cute rewards aapka intezaar kar rahe hain! — Good Food, Great Vibes! 🥟☕`;
+            }
+            if (order.status === 'Cancelled') {
+                return `Hi ${name}! 🐼💔 Sorry, aapka order #${id} (${itemsText}) abhi cancel ho gaya hai. Koi bhi help chahiye ho toh reply karein, always here for you! 🙏`;
+            }
+            // Pending / Received
+            return `Hey ${name}! 🐼💕 Panda Dumplings pe aapka pyaara sa order (#${id}) mil gaya hai! Items: ${itemsText} (Total: ₹${total}). Bas thodi si der, aapke liye garma-garam ban raha hai! 🥟✨`;
+        }
+
+        window.switchAdminTab = function(tab) {
+            document.getElementById('admin-panel-orders').classList.toggle('hidden', tab !== 'orders');
+            document.getElementById('admin-panel-customers').classList.toggle('hidden', tab !== 'customers');
+            document.getElementById('admin-tab-orders').className = tab === 'orders'
+                ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-yellow-400 text-black transition'
+                : 'px-4 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300 transition';
+            document.getElementById('admin-tab-customers').className = tab === 'customers'
+                ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-yellow-400 text-black transition'
+                : 'px-4 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300 transition';
+        };
+
+        window.filterAdminOrders = function(status) {
+            activeAdminFilter = status;
+            document.querySelectorAll('.admin-filter-btn').forEach(btn => {
+                const act = btn.textContent.trim() === status;
+                btn.className = act
+                    ? 'admin-filter-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-yellow-400 text-black'
+                    : 'admin-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-700 text-zinc-300';
+            });
+            renderAdminOrders();
+        };
+
+        function updateAdminStats() {
+            const pending = allOrders.filter(o => o.status === 'Pending').length;
+            const preparing = allOrders.filter(o => o.status === 'Preparing').length;
+            const done = allOrders.filter(o => o.status === 'Done').length;
+            const sales = allOrders.filter(o => o.status === 'Done').reduce((s, o) => s + (o.total || 0), 0);
+            document.getElementById('admin-pending-count').textContent = pending;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-preparing').textContent = preparing;
+            document.getElementById('stat-done').textContent = done;
+            document.getElementById('stat-sales').textContent = `₹${sales}`;
+        }
+
+        function renderAdminOrders() {
+            const container = document.getElementById('admin-orders-list');
+            const list = activeAdminFilter === 'All' ? allOrders : allOrders.filter(o => o.status === activeAdminFilter);
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="bg-zinc-900 rounded-2xl p-8 text-center border border-zinc-800 text-sm text-zinc-500">No orders in "${activeAdminFilter}"</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(o => {
+                const waMsg = buildCuteOrderWhatsApp(o);
+                const waUrl = `https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(waMsg)}`;
+                return `
+                <div class="bg-zinc-900 rounded-2xl p-4 sm:p-5 border border-zinc-800 space-y-3 shadow-lg">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-display font-black text-base text-yellow-400">#${o.orderCode || o.id.slice(-5)}</span>
+                                <span class="text-xs font-bold text-white">${o.customerName}</span>
+                                <span class="text-xs text-zinc-400">+91 ${o.customerPhone}</span>
+                            </div>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">${new Date(o.createdAt || Date.now()).toLocaleString('en-IN')}</p>
+                        </div>
+                        <span class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-black ${
+                            o.status === 'Done' ? 'bg-emerald-500 text-black' :
+                            o.status === 'Preparing' ? 'bg-blue-500 text-white' :
+                            o.status === 'Cancelled' ? 'bg-red-500 text-white' : 'bg-yellow-400 text-black'
+                        }">${o.status}</span>
+                    </div>
+
+                    <div class="bg-zinc-950 rounded-xl p-3 text-xs text-zinc-300 space-y-1 border border-zinc-800">
+                        ${(o.items || []).map(i => `<div class="flex justify-between"><span>${i.name} × ${i.qty}</span><span class="font-bold text-white">₹${i.price * i.qty}</span></div>`).join('')}
+                        ${o.note ? `<p class="text-yellow-400 font-semibold pt-1">Note: ${o.note}</p>` : ''}
+                        <div class="flex justify-between font-display font-black text-sm text-yellow-400 pt-1.5 border-t border-zinc-800">
+                            <span>Total Payable</span><span>₹${o.total}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button onclick="updateOrderStatus('${o.id}', 'Pending')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-yellow-400/20 text-yellow-400 hover:bg-yellow-400/30 transition">Pending</button>
+                        <button onclick="updateOrderStatus('${o.id}', 'Preparing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition">Preparing</button>
+                        <button onclick="updateOrderStatus('${o.id}', 'Done')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-black transition">✅ Done (+Stamps)</button>
+                        <button onclick="updateOrderStatus('${o.id}', 'Cancelled')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 hover:bg-red-500/30 transition">Cancel</button>
+                        <a href="${waUrl}" target="_blank" class="ml-auto px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-green-600 hover:bg-green-500 text-white flex items-center gap-1.5 transition">
+                            <i class="ph-bold ph-whatsapp-logo text-sm"></i> Send WhatsApp
+                        </a>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.updateOrderStatus = async function(orderId, newStatus) {
+            const order = allOrders.find(o => o.id === orderId);
+            if (!order) return;
+            const shouldAwardStamps = (newStatus === 'Done' && !order.stampsAwarded);
+
+            try {
+                if (firebaseReady && currentUser) {
+                    const orderRef = doc(db, 'artifacts', appId, 'public', 'data', 'pd_orders', orderId);
+                    await updateDoc(orderRef, {
+                        status: newStatus,
+                        stampsAwarded: shouldAwardStamps ? true : order.stampsAwarded
+                    });
+
+                    if (shouldAwardStamps) {
+                        const custRef = doc(db, 'artifacts', appId, 'public', 'data', 'pd_customers', order.customerPhone);
+                        const custSnap = await getDoc(custRef);
+                        if (custSnap.exists()) {
+                            const cData = custSnap.data();
+                            const newTotal = (cData.totalDoneOrders || 0) + 1;
+                            const newStamps = { ...emptyStampsObj(), ...(cData.stamps || {}) };
+                            const cats = [...new Set((order.items || []).map(i => i.cat))];
+                            cats.forEach(cat => { newStamps[cat] = Math.min(6, (newStamps[cat] || 0) + 1); });
+
+                            const unlockedCoupon = (newTotal > 0 && newTotal % 20 === 0);
+                            await updateDoc(custRef, {
+                                totalDoneOrders: newTotal,
+                                stamps: newStamps,
+                                couponsAvailable: (cData.couponsAvailable || 0) + (unlockedCoupon ? 1 : 0)
+                            });
+                            showToast(`Done! Stamps added for ${order.customerName} 🐼`, 'emerald');
+                        }
+                    } else {
+                        showToast(`Status updated: ${newStatus}`, 'yellow');
+                    }
+                } else {
+                    order.status = newStatus;
+                    if (shouldAwardStamps) {
+                        order.stampsAwarded = true;
+                        const c = allCustomers.find(x => x.phone === order.customerPhone);
+                        if (c) {
+                            c.totalDoneOrders = (c.totalDoneOrders || 0) + 1;
+                            const cats = [...new Set((order.items || []).map(i => i.cat))];
+                            cats.forEach(cat => { c.stamps[cat] = Math.min(6, (c.stamps[cat] || 0) + 1); });
+                            if (c.totalDoneOrders % 20 === 0) c.couponsAvailable = (c.couponsAvailable || 0) + 1;
+                        }
+                    }
+                    renderAdminOrders();
+                    renderAdminCustomers();
+                    updateAdminStats();
+                }
+            } catch (err) {
+                console.error('Update error:', err);
+                showToast('Update failed.', 'red');
+            }
+        };
+
+        window.renderAdminCustomers = function() {
+            const container = document.getElementById('admin-customers-list');
+            const query = (document.getElementById('admin-customer-search').value || '').toLowerCase().trim();
+            const list = allCustomers.filter(c =>
+                (c.name || '').toLowerCase().includes(query) || (c.phone || '').includes(query)
+            );
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-zinc-900 rounded-2xl p-8 text-center border border-zinc-800 text-sm text-zinc-500">No customers found.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(c => {
+                const stamps = { ...emptyStampsObj(), ...(c.stamps || {}) };
+                const waMsg = `Hi ${c.name}! 🐼💕 Panda Dumplings ki taraf se ek cute sa reminder — Aapka stamp milestone kahan tak pahuncha hai, ek baar humare page par visit karke zaroor dekh aao! Kuch exciting rewards aapka intezaar kar rahe hain. Jaldi milte hain! 🥟✨`;
+                const waUrl = `https://wa.me/91${c.phone}?text=${encodeURIComponent(waMsg)}`;
+                const verifyMsg = `Hi ${c.name}! 🐼💕 Welcome to Panda Dumplings! Bas ek quick hello yeh check karne ke liye ki aapka WhatsApp number active hai. Good Food | Great Vibes! 🥟✨`;
+                const verifyUrl = `https://wa.me/91${c.phone}?text=${encodeURIComponent(verifyMsg)}`;
+
+                return `
+                <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h4 class="font-display font-bold text-base text-white">${c.name}</h4>
+                                ${c.waConfirmed ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 border border-green-500/40"><i class="ph-fill ph-check-circle"></i> WA Confirmed</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                <p class="text-xs font-semibold text-zinc-400">+91 ${c.phone}</p>
+                                <a href="${verifyUrl}" target="_blank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-green-600/20 hover:bg-green-600/35 border border-green-500/40 text-green-400 text-[10px] font-extrabold transition">
+                                    <i class="ph-bold ph-whatsapp-logo"></i> Verify WA
+                                </a>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="bg-yellow-400/20 text-yellow-400 text-xs font-extrabold px-2.5 py-1 rounded-full">${c.totalDoneOrders || 0} Done</span>
+                            ${(c.couponsAvailable || 0) > 0 ? `<div class="text-[10px] font-bold text-emerald-400 mt-1">₹100 Coupon ×${c.couponsAvailable}</div>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center">
+                        ${Object.entries(STAMP_CATEGORIES).map(([k, info]) => {
+                            const cnt = stamps[k] || 0;
+                            return `
+                            <div class="rounded-lg p-1.5 border ${cnt >= 6 ? 'bg-emerald-500/20 border-emerald-400' : 'bg-zinc-950 border-zinc-800'}">
+                                <div class="text-sm">${info.emoji}</div>
+                                <div class="text-[10px] font-extrabold ${cnt >= 6 ? 'text-emerald-400' : 'text-zinc-300'}">${cnt}/6</div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+
+                    <a href="${waUrl}" target="_blank" class="w-full py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                        <i class="ph-bold ph-whatsapp-logo text-base"></i> WhatsApp Visit Reminder
+                    </a>
+                </div>`;
+            }).join('');
+        };
+
+        // Bootstrap
+        renderMenu();
+        renderLoyaltyView();
+        renderCustomerOrders();
+        initFirebase();
+    </script>
+</body>
+</html>
