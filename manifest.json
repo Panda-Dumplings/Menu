@@ -7,7 +7,7 @@
   "theme_color": "#e53935",
   "icons": [
     {
-      "src": "pandalogo.png",
+      "src": "pandalogo.PNG",
       "sizes": "512x512",
       "type": "image/png"
     }
