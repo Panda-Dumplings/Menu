@@ -120,13 +120,14 @@
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-[#18181b] to-red-950/60 border border-yellow-500/30 p-5 sm:p-7 shadow-2xl">
                 <div class="relative z-10 max-w-xl">
                     <span class="inline-flex items-center gap-1.5 bg-yellow-400/15 text-yellow-400 border border-yellow-400/30 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-                        <i class="ph-fill ph-sparkle"></i> 6 Stamps = 1 FREE Meal • Home Delivery (9 AM – 10 PM)
+                        <i class="ph-fill ph-sparkle"></i> 6 Stamps = 1 FREE Meal • Home Delivery (Max 4 km)
                     </span>
                     <h2 class="font-display text-2xl sm:text-3xl font-black leading-tight text-white">
                         The Taste You Love! <span class="text-yellow-400">Good Food | Great Vibes</span>
                     </h2>
                     <p class="text-zinc-300 text-xs sm:text-sm mt-2">
-                        Ghar baithe order karein! <strong class="text-yellow-400">₹249 se upar FREE Delivery</strong> (₹100–₹249: ₹30 | below ₹100: ₹40).
+                        <strong class="text-yellow-400">0–2 km:</strong> ₹249+ FREE (₹100–₹249: ₹30 | below ₹100: ₹40)<br>
+                        <strong class="text-yellow-400">2–4 km:</strong> Exact <strong>distance × ₹10</strong> (e.g. 3.5 km = ₹35) • 4 km+ Blocked
                     </p>
                     <div class="flex flex-wrap gap-2.5 mt-4">
                         <button onclick="switchView('loyalty')" class="bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-yellow-500/20 transition flex items-center gap-1.5">
@@ -377,15 +378,28 @@
                         <span>Home Delivery raat <strong>10:00 PM se subah 9:00 AM</strong> tak band rehti hai. Abhi sirf <strong>Pickup</strong> available hai!</span>
                     </div>
 
-                    <!-- Delivery Address Box -->
+                    <!-- Delivery Address & GPS Radius Box -->
                     <div id="delivery-address-box" class="hidden bg-zinc-900 border border-yellow-400/40 rounded-xl p-3.5 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <p class="text-xs font-bold text-yellow-400">📍 Delivery Details</p>
-                            <span id="delivery-charge-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300"></span>
+                            <p class="text-xs font-bold text-yellow-400">📍 Delivery Details (Max 4 km)</p>
+                            <span id="delivery-charge-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">Location required</span>
                         </div>
-                        <p class="text-[10px] text-zinc-400 leading-tight">
-                            Above ₹249: <strong class="text-emerald-400">FREE</strong> • ₹100–₹249: <strong class="text-white">₹30</strong> • Below ₹100: <strong class="text-white">₹40</strong>
+                        <p class="text-[10px] text-zinc-400 leading-relaxed">
+                            • <strong class="text-white">0–2 km:</strong> ₹249+ <strong class="text-emerald-400">FREE</strong> • ₹100–₹249: <strong class="text-white">₹30</strong> • Below ₹100: <strong class="text-white">₹40</strong><br>
+                            • <strong class="text-white">2–4 km:</strong> Exact <strong class="text-yellow-400">distance × ₹10</strong> (e.g., 3.5 km = ₹35)<br>
+                            • <strong class="text-red-400">Above 4 km:</strong> Orders accept <strong>nahi</strong> honge ❌
                         </p>
+
+                        <!-- GPS Check Button -->
+                        <div class="bg-zinc-950 border border-dashed border-yellow-400/40 rounded-lg p-2.5 space-y-2">
+                            <button type="button" onclick="checkDeliveryDistance()" class="w-full py-2 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                                <i class="ph-bold ph-navigation-arrow"></i> Meri Location Check Karein (GPS)
+                            </button>
+                            <p id="distance-status" class="text-[11px] font-semibold text-zinc-400 text-center">
+                                Delivery ke liye pehle apni GPS location verify karein.
+                            </p>
+                        </div>
+
                         <textarea id="delivery-address-input" rows="2" placeholder="Full Address (House/Flat No., Gali/Sector, Area) *" class="w-full px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-xs text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"></textarea>
                         <input type="text" id="delivery-landmark-input" placeholder="Landmark (e.g., Near Mandir / Gate No. 2)" class="w-full px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-xs text-white focus:outline-none focus:ring-2 focus:ring-yellow-400">
                         <p class="text-[10px] text-green-400 font-semibold flex items-center gap-1">
@@ -415,7 +429,7 @@
                         <span id="cart-subtotal" class="font-semibold text-white">₹0</span>
                     </div>
                     <div id="cart-delivery-row" class="hidden flex justify-between text-zinc-300 text-xs">
-                        <span>Delivery Charge</span>
+                        <span id="cart-delivery-label">Delivery Charge</span>
                         <span id="cart-delivery-fee" class="font-bold text-white">₹0</span>
                     </div>
                     <div id="cart-discount-row" class="hidden flex justify-between text-emerald-400 font-bold">
@@ -499,9 +513,16 @@
         import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // -----------------------------------------------------------
-        // 1. EXACT 7 CATEGORIES & EXACT MENU ITEMS / PRICES
+        // 1. CONFIG & DELIVERY RADIUS RULES
         // -----------------------------------------------------------
         const ADMIN_PIN = 'Panda784269';
+
+        // ⚠️ Apni Panda Dumplings shop ki exact Google Maps coordinates yahan dalein
+        const SHOP_LAT = 28.8527;
+        const SHOP_LNG = 77.0928;
+        const MAX_DELIVERY_KM = 4;    // 4 km se upar blocked
+        const FREE_LIMIT_KM = 2;      // ₹249+ FREE sirf 0–2 km ke andar
+        const RATE_PER_KM = 10;       // 2–4 km: exact distance * ₹10
 
         const STAMP_CATEGORIES = {
             egg_bun:            { label: 'Egg Bun',              emoji: '🍔', color: 'from-yellow-400 to-amber-500',  freeLabel: 'FREE Egg Bun',              defaultFreeValue: 50 },
@@ -581,6 +602,8 @@
         let activeCustomer = null;
         let cart = {};
         let orderType = 'pickup'; // 'pickup' | 'delivery'
+        let customerDistanceKm = null;
+        let isWithinDeliveryRange = false;
         let selectedFreeCategories = [];
         let allOrders = [];
         let allCustomers = [];
@@ -635,13 +658,77 @@
             return hour >= 22 || hour < 9;
         }
 
-        // Delivery fee calculator
-        function calculateDeliveryFee(subtotal) {
-            if (orderType !== 'delivery') return 0;
-            if (subtotal > 249) return 0;   // Above 249 -> FREE
-            if (subtotal < 100) return 40;  // Below 100 -> ₹40
-            return 30;                      // 100 to 249 -> ₹30
+        // Haversine distance calculator (km)
+        function getDistanceKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
         }
+
+        // Delivery fee calculator:
+        // 0–2 km: ₹249+ FREE | ₹100–₹249: ₹30 | below ₹100: ₹40
+        // 2–4 km: exact distanceKm * ₹10 (rounded to nearest ₹1)
+        function calculateDeliveryFee(subtotal, distanceKm = customerDistanceKm) {
+            if (orderType !== 'delivery') return 0;
+            if (distanceKm === null || distanceKm === undefined) return 0;
+
+            if (distanceKm <= FREE_LIMIT_KM) {
+                if (subtotal > 249) return 0;
+                if (subtotal < 100) return 40;
+                return 30;
+            }
+            return Math.round(distanceKm * RATE_PER_KM);
+        }
+
+        window.checkDeliveryDistance = function() {
+            const statusEl = document.getElementById('distance-status');
+            if (!navigator.geolocation) {
+                statusEl.className = 'text-[11px] font-semibold text-red-400 text-center';
+                statusEl.textContent = '⚠️ Aapka browser location support nahi karta.';
+                return;
+            }
+
+            statusEl.className = 'text-[11px] font-semibold text-yellow-400 text-center';
+            statusEl.textContent = '⏳ GPS location check ho rahi hai...';
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const dist = getDistanceKm(SHOP_LAT, SHOP_LNG, pos.coords.latitude, pos.coords.longitude);
+                    customerDistanceKm = dist;
+                    const distText = dist.toFixed(2);
+
+                    if (dist <= MAX_DELIVERY_KM) {
+                        isWithinDeliveryRange = true;
+                        statusEl.className = 'text-[11px] font-bold text-emerald-400 text-center';
+                        if (dist <= FREE_LIMIT_KM) {
+                            statusEl.textContent = `✅ Distance: ${distText} km (0–2 km zone). Free delivery eligible on ₹249+!`;
+                        } else {
+                            statusEl.textContent = `✅ Distance: ${distText} km (${distText} × ₹10 = ₹${Math.round(dist * RATE_PER_KM)} delivery charge).`;
+                        }
+                    } else {
+                        isWithinDeliveryRange = false;
+                        statusEl.className = 'text-[11px] font-bold text-red-400 text-center';
+                        statusEl.textContent = `❌ Sorry! Distance ${distText} km hai. Hum 4 km se upar orders accept nahi karte.`;
+                        showToast(`Sorry! Distance ${distText} km hai (Max 4 km).`, 'red');
+                    }
+                    renderCart();
+                },
+                () => {
+                    isWithinDeliveryRange = false;
+                    customerDistanceKm = null;
+                    statusEl.className = 'text-[11px] font-semibold text-amber-400 text-center';
+                    statusEl.textContent = '⚠️ Location permission allow karein taaki 4 km range verify ho sake.';
+                    renderCart();
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        };
 
         window.setOrderType = function(type) {
             if (type === 'delivery' && isDeliveryBlocked()) {
@@ -991,6 +1078,7 @@
         window.renderCart = function() {
             const container = document.getElementById('cart-items-container');
             const orderTypeSec = document.getElementById('order-type-section');
+            const placeBtn = document.getElementById('place-order-btn');
             const entries = Object.entries(cart);
 
             if (entries.length === 0) {
@@ -1002,12 +1090,11 @@
                 document.getElementById('cart-discount-row').classList.add('hidden');
                 document.getElementById('cart-coupon-box').classList.add('hidden');
                 document.getElementById('cart-free-meal-box').classList.add('hidden');
-                document.getElementById('place-order-btn').disabled = true;
+                placeBtn.disabled = true;
                 return;
             }
 
             orderTypeSec.classList.remove('hidden');
-            document.getElementById('place-order-btn').disabled = false;
             let subtotal = 0;
 
             container.innerHTML = entries.map(([id, qty]) => {
@@ -1031,28 +1118,50 @@
             // Sync blocked state live
             const blocked = isDeliveryBlocked();
             document.getElementById('delivery-closed-notice').classList.toggle('hidden', !blocked);
-            const deliveryBtn = document.getElementById('btn-order-delivery');
-            deliveryBtn.disabled = blocked;
+            document.getElementById('btn-order-delivery').disabled = blocked;
 
-            // Delivery fee calculation
-            const deliveryFee = calculateDeliveryFee(subtotal);
+            // Delivery fee & button state
             const deliveryRow = document.getElementById('cart-delivery-row');
+            const deliveryLabel = document.getElementById('cart-delivery-label');
             const deliveryFeeEl = document.getElementById('cart-delivery-fee');
             const deliveryBadge = document.getElementById('delivery-charge-badge');
+            let deliveryFee = 0;
 
             if (orderType === 'delivery' && !blocked) {
                 deliveryRow.classList.remove('hidden');
-                if (deliveryFee === 0) {
-                    deliveryFeeEl.innerHTML = '<span class="text-emerald-400 font-extrabold">FREE</span>';
-                    deliveryBadge.textContent = '🎉 FREE Delivery!';
-                    deliveryBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
+                if (customerDistanceKm === null) {
+                    deliveryLabel.textContent = 'Delivery Charge';
+                    deliveryFeeEl.textContent = 'Check GPS';
+                    deliveryBadge.textContent = 'Check GPS';
+                    deliveryBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300';
+                    placeBtn.disabled = true;
+                } else if (!isWithinDeliveryRange) {
+                    deliveryLabel.textContent = `Delivery (${customerDistanceKm.toFixed(2)} km)`;
+                    deliveryFeeEl.innerHTML = '<span class="text-red-400 font-extrabold">Out of Range</span>';
+                    deliveryBadge.textContent = '❌ Above 4 km';
+                    deliveryBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-500/20 text-red-400';
+                    placeBtn.disabled = true;
                 } else {
-                    deliveryFeeEl.textContent = `₹${deliveryFee}`;
-                    deliveryBadge.textContent = `+₹${deliveryFee} fee`;
-                    deliveryBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-yellow-400/20 text-yellow-400';
+                    deliveryFee = calculateDeliveryFee(subtotal, customerDistanceKm);
+                    const distText = customerDistanceKm.toFixed(2);
+                    deliveryLabel.textContent = customerDistanceKm <= FREE_LIMIT_KM
+                        ? `Delivery (${distText} km)`
+                        : `Delivery (${distText} km × ₹10)`;
+
+                    if (deliveryFee === 0) {
+                        deliveryFeeEl.innerHTML = '<span class="text-emerald-400 font-extrabold">FREE</span>';
+                        deliveryBadge.textContent = `🎉 FREE (${distText} km)`;
+                        deliveryBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
+                    } else {
+                        deliveryFeeEl.textContent = `₹${deliveryFee}`;
+                        deliveryBadge.textContent = `+₹${deliveryFee} (${distText} km)`;
+                        deliveryBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-yellow-400/20 text-yellow-400';
+                    }
+                    placeBtn.disabled = false;
                 }
             } else {
                 deliveryRow.classList.add('hidden');
+                placeBtn.disabled = false;
             }
 
             let freeDiscount = 0;
@@ -1114,7 +1223,12 @@
 
             let address = '';
             let landmark = '';
+            let distanceKmSaved = null;
             if (orderType === 'delivery') {
+                if (customerDistanceKm === null || !isWithinDeliveryRange) {
+                    showToast('Pehle apni GPS location check karein! (Max 4 km delivery)', 'red');
+                    return;
+                }
                 address = document.getElementById('delivery-address-input').value.trim();
                 landmark = document.getElementById('delivery-landmark-input').value.trim();
                 if (address.length < 5) {
@@ -1122,6 +1236,7 @@
                     document.getElementById('delivery-address-input').focus();
                     return;
                 }
+                distanceKmSaved = Number(customerDistanceKm.toFixed(2));
             }
 
             const items = entries.map(([id, qty]) => {
@@ -1130,7 +1245,7 @@
             });
 
             const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
-            const deliveryFee = calculateDeliveryFee(subtotal);
+            const deliveryFee = calculateDeliveryFee(subtotal, customerDistanceKm);
             const freeCats = [...selectedFreeCategories];
             const freeDiscount = freeCats.reduce((s, c) => s + (STAMP_CATEGORIES[c]?.defaultFreeValue || 0), 0);
             const usedCoupon = (activeCustomer.couponsAvailable || 0) > 0 && document.getElementById('apply-coupon-checkbox').checked;
@@ -1145,6 +1260,7 @@
                 items,
                 categories: [...new Set(items.map(i => i.cat))],
                 orderType,
+                deliveryDistanceKm: distanceKmSaved,
                 deliveryAddress: address,
                 deliveryLandmark: landmark,
                 deliveryFee,
@@ -1288,12 +1404,13 @@
 
             container.innerHTML = myOrders.map(o => {
                 const isDel = o.orderType === 'delivery';
+                const distTag = o.deliveryDistanceKm ? ` • ${o.deliveryDistanceKm} km` : '';
                 return `
                 <div class="bg-zinc-900 rounded-2xl p-4 border border-zinc-800 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="font-display font-black text-sm text-yellow-400">#${o.orderCode || o.id.slice(-5)}</span>
-                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isDel ? 'bg-blue-500/20 text-blue-300' : 'bg-zinc-800 text-zinc-300'}">${isDel ? '🏠 Delivery' : '🛍️ Pickup'}</span>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isDel ? 'bg-blue-500/20 text-blue-300' : 'bg-zinc-800 text-zinc-300'}">${isDel ? `🏠 Delivery${distTag}` : '🛍️ Pickup'}</span>
                             <span class="text-[11px] text-zinc-500">${new Date(o.createdAt || Date.now()).toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}</span>
                         </div>
                         <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badge[o.status] || badge.Pending}">${o.status}</span>
@@ -1319,6 +1436,7 @@
             const itemsText = (order.items || []).map(i => `${i.name} ×${i.qty}`).join(', ');
             const total = order.total;
             const isDel = order.orderType === 'delivery';
+            const distText = order.deliveryDistanceKm ? `, ${order.deliveryDistanceKm} km` : '';
             const locationNote = isDel ? `\n\n📍 Easy delivery ke liye kripya apni current location WhatsApp par send kar dein!` : '';
 
             if (order.status === 'Preparing') {
@@ -1331,7 +1449,7 @@
             if (order.status === 'Cancelled') {
                 return `Hi ${name}! 🐼💔 Sorry, aapka order #${id} (${itemsText}) abhi cancel ho gaya hai. Koi bhi help chahiye ho toh reply karein, always here for you! 🙏`;
             }
-            return `Hey ${name}! 🐼💕 Panda Dumplings pe aapka pyaara sa order (#${id}) mil gaya hai! Items: ${itemsText} (Total: ₹${total}${isDel ? `, Home Delivery${order.deliveryFee === 0 ? ' - FREE' : ` +₹${order.deliveryFee}`}` : ''}). Bas thodi si der, aapke liye garma-garam ban raha hai! 🥟✨${locationNote}`;
+            return `Hey ${name}! 🐼💕 Panda Dumplings pe aapka pyaara sa order (#${id}) mil gaya hai! Items: ${itemsText} (Total: ₹${total}${isDel ? `, Home Delivery${distText}${order.deliveryFee === 0 ? ' - FREE' : ` +₹${order.deliveryFee}`}` : ''}). Bas thodi si der, aapke liye garma-garam ban raha hai! 🥟✨${locationNote}`;
         }
 
         window.switchAdminTab = function(tab) {
@@ -1362,7 +1480,6 @@
             const done = allOrders.filter(o => o.status === 'Done').length;
             const sales = allOrders.filter(o => o.status === 'Done').reduce((s, o) => s + (o.total || 0), 0);
 
-            // Today's Income calculation (local date match)
             const now = new Date();
             const todaySales = allOrders
                 .filter(o => {
@@ -1393,6 +1510,7 @@
 
             container.innerHTML = list.map(o => {
                 const isDel = o.orderType === 'delivery';
+                const distTag = o.deliveryDistanceKm ? ` (${o.deliveryDistanceKm} km)` : '';
                 const waMsg = buildCuteOrderWhatsApp(o);
                 const waUrl = `https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(waMsg)}`;
                 const locMsg = `Hi ${o.customerName}! 🐼 Easy delivery ke liye kripya apni current location WhatsApp par send kar dein (Order #${o.orderCode || o.id.slice(-5)}). Shukriya! 📍`;
@@ -1404,7 +1522,7 @@
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-display font-black text-base text-yellow-400">#${o.orderCode || o.id.slice(-5)}</span>
-                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isDel ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40' : 'bg-zinc-800 text-zinc-300'}">${isDel ? '🏠 Home Delivery' : '🛍️ Pickup'}</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isDel ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40' : 'bg-zinc-800 text-zinc-300'}">${isDel ? `🏠 Home Delivery${distTag}` : '🛍️ Pickup'}</span>
                                 <span class="text-xs font-bold text-white">${o.customerName}</span>
                                 <span class="text-xs text-zinc-400">+91 ${o.customerPhone}</span>
                             </div>
@@ -1419,13 +1537,13 @@
 
                     ${isDel ? `
                     <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-3 text-xs text-blue-200 space-y-1">
-                        <p class="font-bold text-blue-300">📍 Delivery Address:</p>
+                        <p class="font-bold text-blue-300">📍 Delivery Address${distTag}:</p>
                         <p>${o.deliveryAddress || 'Not provided'}${o.deliveryLandmark ? ` <span class="text-zinc-400">(Landmark: ${o.deliveryLandmark})</span>` : ''}</p>
                     </div>` : ''}
 
                     <div class="bg-zinc-950 rounded-xl p-3 text-xs text-zinc-300 space-y-1 border border-zinc-800">
                         ${(o.items || []).map(i => `<div class="flex justify-between"><span>${i.name} × ${i.qty}</span><span class="font-bold text-white">₹${i.price * i.qty}</span></div>`).join('')}
-                        ${isDel ? `<div class="flex justify-between text-zinc-400 pt-1"><span>Delivery Charge</span><span class="font-bold ${o.deliveryFee === 0 ? 'text-emerald-400' : 'text-white'}">${o.deliveryFee === 0 ? 'FREE' : `₹${o.deliveryFee}`}</span></div>` : ''}
+                        ${isDel ? `<div class="flex justify-between text-zinc-400 pt-1"><span>Delivery Charge${distTag}</span><span class="font-bold ${o.deliveryFee === 0 ? 'text-emerald-400' : 'text-white'}">${o.deliveryFee === 0 ? 'FREE' : `₹${o.deliveryFee}`}</span></div>` : ''}
                         ${o.note ? `<p class="text-yellow-400 font-semibold pt-1">Note: ${o.note}</p>` : ''}
                         <div class="flex justify-between font-display font-black text-sm text-yellow-400 pt-1.5 border-t border-zinc-800">
                             <span>Total Payable</span><span>₹${o.total}</span>
@@ -1506,7 +1624,6 @@
             }
         };
 
-        // Delete Customer from Firestore (Admin only)
         window.deleteCustomer = async function(phone, name) {
             const ok = confirm(`Kya aap "${name}" (+91 ${phone}) ko permanently delete karna chahte hain?`);
             if (!ok) return;
